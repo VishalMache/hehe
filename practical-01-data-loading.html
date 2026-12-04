@@ -1,0 +1,165 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>FDS 1 Data Loading &amp; Inspection</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: single reading column. Header, then sections in exam order: aim, theory, code, output, functions, viva, conclusion, revision. */
+:root {
+  --bg: #f4f7f9; --surface: #ffffff; --fg: #14202b; --muted: #566879; --line: #d9e2e9;
+  --accent: #0b6e8a; --accent-soft: #e0f0f5; --good: #1f7a4d; --bad: #b4452f;
+  --code-bg: #0f1b26; --code-fg: #d6e2ee;
+  --tok-c: #7f93a6; --tok-s: #9fd6a8; --tok-k: #f2a7a0; --tok-n: #f0cf8a;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c141b; --surface: #131e28; --fg: #e6edf3; --muted: #94a5b5; --line: #243342;
+    --accent: #55c6e3; --accent-soft: #12313c; --good: #5fcf96; --bad: #f08a72; --code-bg: #0a1118;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c141b; --surface: #131e28; --fg: #e6edf3; --muted: #94a5b5; --line: #243342;
+  --accent: #55c6e3; --accent-soft: #12313c; --good: #5fcf96; --bad: #f08a72; --code-bg: #0a1118;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--font-body);
+  padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.02rem; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+code { font-family: var(--font-mono); font-size: 0.9em; }
+p code, li code, td code, .qa code { background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 4px; }
+.eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+header p { color: var(--muted); font-size: 1.05rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chip { font: 500 0.82rem var(--font-mono); background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 999px; }
+.chip.level { background: transparent; border: 1px solid var(--line); color: var(--muted); font-family: var(--font-body); }
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sub { display: flex; flex-direction: column; gap: 10px; }
+ol, ul { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 6px; }
+li::marker { color: var(--accent); font-weight: 600; }
+.formula { font: 500 0.95rem/1.6 var(--font-mono); background: var(--accent-soft); color: var(--fg); padding: 10px 14px; border-radius: 8px; overflow-x: auto; white-space: pre; }
+.code { border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.code-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.code-bar span { font: 0.8rem var(--font-mono); color: var(--tok-c); min-width: 0; overflow-wrap: anywhere; }
+button { font: 600 0.8rem var(--font-body); color: var(--code-fg); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 6px; padding: 6px 12px; cursor: pointer; flex-shrink: 0; }
+button:hover { background: rgba(255,255,255,.18); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+pre { margin: 0; padding: 16px; overflow-x: auto; font: 0.84rem/1.6 var(--font-mono); tab-size: 4; }
+.code pre { color: var(--code-fg); }
+.out { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
+.c { color: var(--tok-c); font-style: italic; } .s { color: var(--tok-s); } .k { color: var(--tok-k); } .n { color: var(--tok-n); }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 16px; text-align: left; vertical-align: top; }
+thead th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
+tbody tr + tr td { border-top: 1px solid var(--line); }
+tbody td:first-child { font-weight: 500; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.note { font-size: 0.88rem; color: var(--muted); }
+.viva { display: grid; gap: 10px; }
+.qa { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.qa b { font-weight: 600; }
+.qa span { color: var(--muted); }
+.conclusion { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; font-size: 1.02rem; }
+.bars { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: minmax(84px, 9rem) 1fr 4.2rem; gap: 12px; align-items: center; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.track { height: 14px; background: var(--accent-soft); border-radius: 4px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.bar b { text-align: right; font-weight: 600; }
+.bars h3 { font-size: 0.9rem; }
+.index { display: grid; gap: 10px; }
+.card { display: grid; grid-template-columns: 3rem 1fr auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: inherit; text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card .no { font: 700 1.4rem var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.card .t { font-weight: 600; } .card .d { font-size: 0.86rem; color: var(--muted); }
+.card .go { font-size: 0.85rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.card > div { min-width: 0; }
+@media (max-width: 480px) { .card { grid-template-columns: 2.4rem 1fr; } .card .go { display: none; } }
+</style>
+<main><header><div class="eyebrow">Practical 1 of 12 · Fundamentals of Data Science</div><h1>Data Loading &amp; Inspection</h1><p>Write a Python program using pandas to load a CSV, JSON, and Excel file, and display the first 5 rows, dataset shape, column data types, and summary statistics.</p><div class="chips"><span class="chip">pandas</span><span class="chip">openpyxl</span><span class="chip level">Difficulty: Very easy</span></div></header><section><h2>Aim</h2><p>To load different types of data files using pandas and perform a basic inspection of the dataset.</p></section><section><h2>Theory</h2><p><b>pandas</b> is a Python library for data manipulation and analysis. It lets us work with data in rows and columns, like an Excel sheet.</p><p><b>Data loading</b> means importing data from an external file into a Python program so we can analyse it.</p><p>A <b>DataFrame</b> is pandas' two-dimensional structure of rows and columns. A <b>Series</b> is a single column.</p><div class="table-wrap"><table><thead><tr><th>File type</th><th>Stores data as</th><th>Extension</th></tr></thead><tbody><tr><td>CSV (Comma Separated Values)</td><td>Plain text, values separated by commas</td><td><code>.csv</code></td></tr><tr><td>JSON (JavaScript Object Notation)</td><td>Key-value pairs</td><td><code>.json</code></td></tr><tr><td>Excel</td><td>Spreadsheet of rows and columns</td><td><code>.xlsx</code></td></tr></tbody></table></div></section><section><h2>Program</h2><p>Assumes the three files are in the same folder as the program.</p><div class="code"><div class="code-bar"><span>practical_01_data_loading.py</span><button type="button">Copy</button></div><pre><code>import pandas as pd
+
+# Load datasets
+csv = pd.read_csv(&quot;employee.csv&quot;)
+json = pd.read_json(&quot;employee.json&quot;)
+excel = pd.read_excel(&quot;employee.xlsx&quot;)
+
+# Inspect all datasets
+for df in [csv, json, excel]:
+
+    print(&quot;First 5 rows:&quot;)
+    print(df.head())
+
+    print(&quot;Shape:&quot;)
+    print(df.shape)
+
+    print(&quot;Data Types:&quot;)
+    print(df.dtypes)
+
+    print(&quot;Summary Statistics:&quot;)
+    print(df.describe())</code></pre></div><div class="sub"><h3>No files? Create them first</h3><p>Uses the Employee dataset from your college dataset list. Run this once, then run the program above.</p><div class="code"><div class="code-bar"><span>create_files.py</span><button type="button">Copy</button></div><pre><code>import pandas as pd
+
+data = {
+    &quot;Employee&quot;: [&quot;E01&quot;,&quot;E02&quot;,&quot;E03&quot;,&quot;E04&quot;,&quot;E05&quot;,&quot;E06&quot;,&quot;E07&quot;,&quot;E08&quot;],
+    &quot;Experience_Years&quot;: [2,4,5,6,4,7,8,5],
+    &quot;Salary&quot;: [30000,42000,48000,55000,45000,62000,70000,50000],
+    &quot;Performance_Score&quot;: [65,72,78,85,75,88,92,80]
+}
+
+df = pd.DataFrame(data)
+
+df.to_csv(&quot;employee.csv&quot;, index=False)
+df.to_json(&quot;employee.json&quot;)
+df.to_excel(&quot;employee.xlsx&quot;, index=False)</code></pre></div><p>If pandas or Excel support is missing, install it:</p><div class="code"><div class="code-bar"><span>Terminal</span><button type="button">Copy</button></div><pre><code>pip install pandas openpyxl</code></pre></div></div></section><section><h2>Expected output</h2><p>Same output is printed three times, once per file.</p><pre class="out">First 5 rows:
+  Employee  Experience_Years  Salary  Performance_Score
+0      E01                 2   30000                 65
+1      E02                 4   42000                 72
+2      E03                 5   48000                 78
+3      E04                 6   55000                 85
+4      E05                 4   45000                 75
+Shape:
+(8, 4)
+Data Types:
+Employee             object
+Experience_Years      int64
+Salary                int64
+Performance_Score     int64</pre><p><code>(8, 4)</code> means 8 rows and 4 columns. Newer pandas versions may show <code>Employee</code> as <code>str</code>.</p><div class="sub"><h3>Summary statistics (rounded)</h3><div class="table-wrap"><table><thead><tr><th>Statistic</th><th class="num">Experience</th><th class="num">Salary</th><th class="num">Performance</th></tr></thead><tbody><tr><td>count</td><td class="num">8</td><td class="num">8</td><td class="num">8</td></tr><tr><td>mean</td><td class="num">5.125</td><td class="num">50,250</td><td class="num">79.375</td></tr><tr><td>std</td><td class="num">1.885</td><td class="num">12,314</td><td class="num">8.847</td></tr><tr><td>min</td><td class="num">2</td><td class="num">30,000</td><td class="num">65</td></tr><tr><td>25%</td><td class="num">4</td><td class="num">44,250</td><td class="num">74.25</td></tr><tr><td>50%</td><td class="num">5</td><td class="num">49,000</td><td class="num">79</td></tr><tr><td>75%</td><td class="num">6.25</td><td class="num">56,750</td><td class="num">85.75</td></tr><tr><td>max</td><td class="num">8</td><td class="num">70,000</td><td class="num">92</td></tr></tbody></table></div></div><div class="sub"><h3>What each statistic means</h3><div class="table-wrap"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td>count</td><td>Number of non-missing values</td></tr><tr><td>mean</td><td>Average</td></tr><tr><td>std</td><td>Standard deviation (spread of data)</td></tr><tr><td>min / max</td><td>Smallest / largest value</td></tr><tr><td>25%</td><td>First quartile (Q1)</td></tr><tr><td>50%</td><td>Median</td></tr><tr><td>75%</td><td>Third quartile (Q3)</td></tr></tbody></table></div></div></section><section><h2>Important functions</h2><div class="table-wrap"><table><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody><tr><td><code>pd.read_csv()</code></td><td>Loads a CSV file</td></tr><tr><td><code>pd.read_json()</code></td><td>Loads a JSON file</td></tr><tr><td><code>pd.read_excel()</code></td><td>Loads an Excel file</td></tr><tr><td><code>df.head()</code></td><td>First 5 rows</td></tr><tr><td><code>df.shape</code></td><td>Number of rows and columns</td></tr><tr><td><code>df.dtypes</code></td><td>Column data types</td></tr><tr><td><code>df.describe()</code></td><td>Summary statistics</td></tr></tbody></table></div><p><code>shape</code> and <code>dtypes</code> have no brackets because they are attributes, not methods.</p></section><section><h2>Algorithm</h2><ol><li>Start.</li><li>Import pandas.</li><li>Load the CSV, JSON and Excel files into DataFrames.</li><li>Display the first five rows using <code>head()</code>.</li><li>Display the dimensions using <code>shape</code>.</li><li>Display column data types using <code>dtypes</code>.</li><li>Display summary statistics using <code>describe()</code>.</li><li>Stop.</li></ol></section><section><h2>Viva questions</h2><div class="viva"><div class="qa"><b>Q1. What is pandas?</b><span>A Python library for data manipulation and analysis.</span></div><div class="qa"><b>Q2. What is a DataFrame?</b><span>A two-dimensional data structure of rows and columns.</span></div><div class="qa"><b>Q3. What is a Series?</b><span>A one-dimensional labelled structure, like a single column.</span></div><div class="qa"><b>Q4. Full form of CSV and JSON?</b><span>Comma Separated Values; JavaScript Object Notation.</span></div><div class="qa"><b>Q5. How do you show the first 10 rows? The last 5?</b><span><code>df.head(10)</code>; <code>df.tail()</code>.</span></div><div class="qa"><b>Q6. Difference between shape and size?</b><span><code>shape</code> gives rows and columns; <code>size</code> gives total number of elements.</span></div><div class="qa"><b>Q7. Difference between info() and describe()?</b><span><code>info()</code> shows structure, types and non-null counts; <code>describe()</code> shows statistics.</span></div><div class="qa"><b>Q8. How do you show column names and missing values?</b><span><code>df.columns</code> and <code>df.isnull().sum()</code>.</span></div><div class="qa"><b>Q9. Why use index=False?</b><span>So pandas does not save the row index as an extra column in the file.</span></div></div></section><section><h2>Conclusion</h2><p class="conclusion">Thus, we successfully loaded CSV, JSON and Excel files using pandas and inspected the first five rows, dataset shape, column data types and summary statistics.</p></section><section><h2>Quick revision</h2><div class="code"><div class="code-bar"><span>Remember these</span><button type="button">Copy</button></div><pre><code>pd.read_csv(&quot;file.csv&quot;)
+pd.read_json(&quot;file.json&quot;)
+pd.read_excel(&quot;file.xlsx&quot;)
+
+df.head()       # preview
+df.shape        # dimensions
+df.dtypes       # data types
+df.describe()   # statistics</code></pre></div></section></main>
+<script>
+document.querySelectorAll(".code").forEach(function (box) {
+  var code = box.querySelector("code"), btn = box.querySelector("button");
+  var text = code.textContent;
+  code.innerHTML = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
+    /(#.*$)|("[^"\n]*"|'[^'\n]*')|\b(import|as|from|for|in|if|range|print|len|abs|None|True|False)\b|\b(\d+(?:\.\d+)?)\b/gm,
+    function (m, c, s, k) { return '<span class="' + (c ? "c" : s ? "s" : k ? "k" : "n") + '">' + m + "</span>"; });
+  function done(label) { btn.textContent = label; setTimeout(function () { btn.textContent = "Copy"; }, 1800); }
+  function fallback() {
+    var r = document.createRange(); r.selectNodeContents(code);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    done("Selected, press Ctrl+C");
+  }
+  btn.addEventListener("click", function () {
+    if (!navigator.clipboard) return fallback();
+    navigator.clipboard.writeText(text).then(function () { done("Copied"); }, fallback);
+  });
+});
+</script>

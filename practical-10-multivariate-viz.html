@@ -1,0 +1,131 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>FDS 10 Multivariate Visualization</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: single reading column. Header, then sections in exam order: aim, theory, code, output, functions, viva, conclusion, revision. */
+:root {
+  --bg: #f4f7f9; --surface: #ffffff; --fg: #14202b; --muted: #566879; --line: #d9e2e9;
+  --accent: #0b6e8a; --accent-soft: #e0f0f5; --good: #1f7a4d; --bad: #b4452f;
+  --code-bg: #0f1b26; --code-fg: #d6e2ee;
+  --tok-c: #7f93a6; --tok-s: #9fd6a8; --tok-k: #f2a7a0; --tok-n: #f0cf8a;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c141b; --surface: #131e28; --fg: #e6edf3; --muted: #94a5b5; --line: #243342;
+    --accent: #55c6e3; --accent-soft: #12313c; --good: #5fcf96; --bad: #f08a72; --code-bg: #0a1118;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c141b; --surface: #131e28; --fg: #e6edf3; --muted: #94a5b5; --line: #243342;
+  --accent: #55c6e3; --accent-soft: #12313c; --good: #5fcf96; --bad: #f08a72; --code-bg: #0a1118;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--font-body);
+  padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.02rem; font-weight: 700; }
+p { margin: 0; max-width: 68ch; }
+code { font-family: var(--font-mono); font-size: 0.9em; }
+p code, li code, td code, .qa code { background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 4px; }
+.eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+header p { color: var(--muted); font-size: 1.05rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chip { font: 500 0.82rem var(--font-mono); background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 999px; }
+.chip.level { background: transparent; border: 1px solid var(--line); color: var(--muted); font-family: var(--font-body); }
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sub { display: flex; flex-direction: column; gap: 10px; }
+ol, ul { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 6px; }
+li::marker { color: var(--accent); font-weight: 600; }
+.formula { font: 500 0.95rem/1.6 var(--font-mono); background: var(--accent-soft); color: var(--fg); padding: 10px 14px; border-radius: 8px; overflow-x: auto; white-space: pre; }
+.code { border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+.code-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.code-bar span { font: 0.8rem var(--font-mono); color: var(--tok-c); min-width: 0; overflow-wrap: anywhere; }
+button { font: 600 0.8rem var(--font-body); color: var(--code-fg); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 6px; padding: 6px 12px; cursor: pointer; flex-shrink: 0; }
+button:hover { background: rgba(255,255,255,.18); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+pre { margin: 0; padding: 16px; overflow-x: auto; font: 0.84rem/1.6 var(--font-mono); tab-size: 4; }
+.code pre { color: var(--code-fg); }
+.out { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
+.c { color: var(--tok-c); font-style: italic; } .s { color: var(--tok-s); } .k { color: var(--tok-k); } .n { color: var(--tok-n); }
+.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 16px; text-align: left; vertical-align: top; }
+thead th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
+tbody tr + tr td { border-top: 1px solid var(--line); }
+tbody td:first-child { font-weight: 500; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.note { font-size: 0.88rem; color: var(--muted); }
+.viva { display: grid; gap: 10px; }
+.qa { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+.qa b { font-weight: 600; }
+.qa span { color: var(--muted); }
+.conclusion { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; font-size: 1.02rem; }
+.bars { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: minmax(84px, 9rem) 1fr 4.2rem; gap: 12px; align-items: center; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.track { height: 14px; background: var(--accent-soft); border-radius: 4px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); border-radius: 4px; }
+.bar b { text-align: right; font-weight: 600; }
+.bars h3 { font-size: 0.9rem; }
+.index { display: grid; gap: 10px; }
+.card { display: grid; grid-template-columns: 3rem 1fr auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: inherit; text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card .no { font: 700 1.4rem var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.card .t { font-weight: 600; } .card .d { font-size: 0.86rem; color: var(--muted); }
+.card .go { font-size: 0.85rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.card > div { min-width: 0; }
+@media (max-width: 480px) { .card { grid-template-columns: 2.4rem 1fr; } .card .go { display: none; } }
+</style>
+<main><header><div class="eyebrow">Practical 10 of 12 · Fundamentals of Data Science</div><h1>Multivariate Visualization</h1><p>Write a Python program using seaborn to create a scatter plot, a correlation heatmap, and a pair plot on a built-in dataset (such as Iris).</p><div class="chips"><span class="chip">seaborn</span><span class="chip">matplotlib</span><span class="chip level">Difficulty: Very easy</span></div></header><section><h2>Aim</h2><p>To visualize relationships between multiple variables using a scatter plot, correlation heatmap and pair plot.</p></section><section><h2>Theory</h2><p><b>Multivariate analysis:</b> studying several variables together to find relationships and patterns.</p><p><b>Scatter plot:</b> dots showing the relationship between two numerical variables.</p><p><b>Correlation heatmap:</b> a grid of correlation values, coloured by strength.</p><p><b>Pair plot:</b> a grid of scatter plots for every pair of features, with distributions on the diagonal.</p></section><section><h2>Program</h2><div class="code"><div class="code-bar"><span>practical_10_multivariate.py</span><button type="button">Copy</button></div><pre><code>import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load Iris dataset
+df = sns.load_dataset(&quot;iris&quot;)
+
+# Scatter Plot
+sns.scatterplot(data=df, x=&quot;sepal_length&quot;,
+                y=&quot;petal_length&quot;, hue=&quot;species&quot;)
+plt.show()
+
+# Correlation Heatmap
+sns.heatmap(df.corr(numeric_only=True), annot=True)
+plt.show()
+
+# Pair Plot
+sns.pairplot(df, hue=&quot;species&quot;)
+plt.show()</code></pre></div><p>Loading the Iris dataset needs internet the first time.</p></section><section><h2>Expected output</h2><div class="sub"><h3>Heatmap values</h3><div class="table-wrap"><table><thead><tr><th></th><th class="num">sepal_length</th><th class="num">sepal_width</th><th class="num">petal_length</th><th class="num">petal_width</th></tr></thead><tbody><tr><td>sepal_length</td><td class="num">1.00</td><td class="num">−0.12</td><td class="num">0.87</td><td class="num">0.82</td></tr><tr><td>sepal_width</td><td class="num">−0.12</td><td class="num">1.00</td><td class="num">−0.43</td><td class="num">−0.37</td></tr><tr><td>petal_length</td><td class="num">0.87</td><td class="num">−0.43</td><td class="num">1.00</td><td class="num">0.96</td></tr><tr><td>petal_width</td><td class="num">0.82</td><td class="num">−0.37</td><td class="num">0.96</td><td class="num">1.00</td></tr></tbody></table></div></div><div class="table-wrap"><table><thead><tr><th>Graph</th><th>What you see</th></tr></thead><tbody><tr><td>Scatter plot</td><td>Petal length rises with sepal length. Setosa forms a separate group at the bottom left.</td></tr><tr><td>Heatmap</td><td>Strongest correlation is petal length vs petal width (0.96).</td></tr><tr><td>Pair plot</td><td>4 × 4 grid of all features, coloured by species. Setosa separates clearly.</td></tr></tbody></table></div></section><section><h2>Important functions</h2><div class="table-wrap"><table><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody><tr><td><code>sns.load_dataset()</code></td><td>Loads a built-in sample dataset</td></tr><tr><td><code>sns.scatterplot()</code></td><td>Scatter plot</td></tr><tr><td><code>sns.heatmap()</code></td><td>Heatmap</td></tr><tr><td><code>sns.pairplot()</code></td><td>Pairwise plots</td></tr><tr><td><code>hue=&quot;species&quot;</code></td><td>Different colour per species</td></tr><tr><td><code>annot=True</code></td><td>Writes values inside the heatmap cells</td></tr><tr><td><code>numeric_only=True</code></td><td>Uses only numerical columns for correlation</td></tr></tbody></table></div></section><section><h2>Viva questions</h2><div class="viva"><div class="qa"><b>Q1. What is multivariate analysis?</b><span>Analysis of several variables together to understand relationships.</span></div><div class="qa"><b>Q2. What is a scatter plot used for?</b><span>To show the relationship between two numerical variables.</span></div><div class="qa"><b>Q3. What is a heatmap?</b><span>Values shown as colours in a grid.</span></div><div class="qa"><b>Q4. What is a pair plot?</b><span>A grid of plots showing every pair of numerical features.</span></div><div class="qa"><b>Q5. How many records are in Iris?</b><span>150.</span></div><div class="qa"><b>Q6. Three Iris species?</b><span>Setosa, Versicolor and Virginica.</span></div><div class="qa"><b>Q7. Univariate vs multivariate?</b><span>Univariate studies one variable; multivariate studies several.</span></div></div></section><section><h2>Conclusion</h2><p class="conclusion">Successfully visualized relationships between features of the Iris dataset using a scatter plot, correlation heatmap and pair plot.</p></section><section><h2>Quick revision</h2><div class="code"><div class="code-bar"><span>Remember these three</span><button type="button">Copy</button></div><pre><code>sns.scatterplot(data=df, x=&quot;sepal_length&quot;, y=&quot;petal_length&quot;, hue=&quot;species&quot;)
+sns.heatmap(df.corr(numeric_only=True), annot=True)
+sns.pairplot(df, hue=&quot;species&quot;)</code></pre></div></section></main>
+<script>
+document.querySelectorAll(".code").forEach(function (box) {
+  var code = box.querySelector("code"), btn = box.querySelector("button");
+  var text = code.textContent;
+  code.innerHTML = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
+    /(#.*$)|("[^"\n]*"|'[^'\n]*')|\b(import|as|from|for|in|if|range|print|len|abs|None|True|False)\b|\b(\d+(?:\.\d+)?)\b/gm,
+    function (m, c, s, k) { return '<span class="' + (c ? "c" : s ? "s" : k ? "k" : "n") + '">' + m + "</span>"; });
+  function done(label) { btn.textContent = label; setTimeout(function () { btn.textContent = "Copy"; }, 1800); }
+  function fallback() {
+    var r = document.createRange(); r.selectNodeContents(code);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    done("Selected, press Ctrl+C");
+  }
+  btn.addEventListener("click", function () {
+    if (!navigator.clipboard) return fallback();
+    navigator.clipboard.writeText(text).then(function () { done("Copied"); }, fallback);
+  });
+});
+</script>
