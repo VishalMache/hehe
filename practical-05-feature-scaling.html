@@ -1,96 +1,248 @@
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
-<title>FDS 5 Feature Scaling</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
-<style>
-/* Layout: single reading column. Header, then sections in exam order: aim, theory, code, output, functions, viva, conclusion, revision. */
-:root {
-  --bg: #f4f7f9; --surface: #ffffff; --fg: #14202b; --muted: #566879; --line: #d9e2e9;
-  --accent: #0b6e8a; --accent-soft: #e0f0f5; --good: #1f7a4d; --bad: #b4452f;
-  --code-bg: #0f1b26; --code-fg: #d6e2ee;
-  --tok-c: #7f93a6; --tok-s: #9fd6a8; --tok-k: #f2a7a0; --tok-n: #f0cf8a;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+<!doctype html>
+<html lang="en" data-ui="colab"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FDS 5 Feature Scaling</title><script>try{var u=localStorage.getItem("fds-ui");if(u==="vscode"||u==="colab")document.documentElement.dataset.ui=u}catch(e){}</script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"><style>
+/* One DOM, two skins: html[data-ui=colab] is a light notebook, html[data-ui=vscode] a dark editor.
+   Each skin is deliberately single-theme. Layout: title bar / rail + sidebar + document / status bar. */
+:root, html[data-ui="colab"] {
+  color-scheme: light;
+  --bg: #ffffff; --chrome: #f8f9fa; --chrome-2: #f1f3f4; --ink: #202124; --muted: #5f6368; --line: #dadce0;
+  --accent: #e8710a; --link: #1a73e8; --sel: #e8f0fe; --sel-ink: #1967d2; --eyebrow: #e8710a;
+  --cell: #f7f7f7; --cell-line: #e0e0e0; --code-ink: #000000; --icode-bg: #f1f3f4; --icode-ink: #c5221f;
+  --chip-bg: #f1f3f4; --chip-ink: #3c4043; --bar: #1a73e8; --track: #e8f0fe;
+  --tok-k: #af00db; --tok-s: #a31515; --tok-c: #008000; --tok-n: #098658; --tok-f: #795e26;
+  --ui: "Roboto", system-ui, sans-serif; --mono: "Roboto Mono", Consolas, Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0c141b; --surface: #131e28; --fg: #e6edf3; --muted: #94a5b5; --line: #243342;
-    --accent: #55c6e3; --accent-soft: #12313c; --good: #5fcf96; --bad: #f08a72; --code-bg: #0a1118;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0c141b; --surface: #131e28; --fg: #e6edf3; --muted: #94a5b5; --line: #243342;
-  --accent: #55c6e3; --accent-soft: #12313c; --good: #5fcf96; --bad: #f08a72; --code-bg: #0a1118;
+html[data-ui="vscode"] {
   color-scheme: dark;
+  --bg: #1f1f1f; --chrome: #181818; --chrome-2: #2a2d2e; --ink: #cccccc; --muted: #9d9d9d; --line: #2b2b2b;
+  --accent: #0078d4; --link: #4daafc; --sel: #37373d; --sel-ink: #ffffff; --eyebrow: #4daafc;
+  --cell: #181818; --cell-line: #2b2b2b; --code-ink: #d4d4d4; --icode-bg: #2b2b2b; --icode-ink: #ce9178;
+  --chip-bg: #2b2b2b; --chip-ink: #cccccc; --bar: #0078d4; --track: #2b2b2b;
+  --tok-k: #c586c0; --tok-s: #ce9178; --tok-c: #6a9955; --tok-n: #b5cea8; --tok-f: #dcdcaa;
+  --ui: -apple-system, "Segoe UI", Ubuntu, "Roboto", sans-serif; --mono: Consolas, "Cascadia Code", Menlo, "Roboto Mono", monospace;
 }
+html[data-ui="colab"] .only-vs, html[data-ui="vscode"] .only-colab { display: none !important; }
 * { box-sizing: border-box; }
-body {
-  margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--font-body);
-  padding-block: 40px 72px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
-h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 700; letter-spacing: -0.02em; }
-h2 { font-size: 1.35rem; font-weight: 700; }
-h3 { font-size: 1.02rem; font-weight: 700; }
-p { margin: 0; max-width: 68ch; }
-code { font-family: var(--font-mono); font-size: 0.9em; }
-p code, li code, td code, .qa code { background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 4px; }
-.eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
-header { display: flex; flex-direction: column; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
-header p { color: var(--muted); font-size: 1.05rem; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.chip { font: 500 0.82rem var(--font-mono); background: var(--accent-soft); color: var(--accent); padding: 3px 10px; border-radius: 999px; }
-.chip.level { background: transparent; border: 1px solid var(--line); color: var(--muted); font-family: var(--font-body); }
-section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.sub { display: flex; flex-direction: column; gap: 10px; }
-ol, ul { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: 6px; }
-li::marker { color: var(--accent); font-weight: 600; }
-.formula { font: 500 0.95rem/1.6 var(--font-mono); background: var(--accent-soft); color: var(--fg); padding: 10px 14px; border-radius: 8px; overflow-x: auto; white-space: pre; }
-.code { border-radius: 10px; overflow: hidden; background: var(--code-bg); }
-.code-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
-.code-bar span { font: 0.8rem var(--font-mono); color: var(--tok-c); min-width: 0; overflow-wrap: anywhere; }
-button { font: 600 0.8rem var(--font-body); color: var(--code-fg); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 6px; padding: 6px 12px; cursor: pointer; flex-shrink: 0; }
-button:hover { background: rgba(255,255,255,.18); }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-pre { margin: 0; padding: 16px; overflow-x: auto; font: 0.84rem/1.6 var(--font-mono); tab-size: 4; }
-.code pre { color: var(--code-fg); }
-.out { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
-.c { color: var(--tok-c); font-style: italic; } .s { color: var(--tok-s); } .k { color: var(--tok-k); } .n { color: var(--tok-n); }
-.table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
-th, td { padding: 9px 16px; text-align: left; vertical-align: top; }
-thead th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; }
-tbody tr + tr td { border-top: 1px solid var(--line); }
-tbody td:first-child { font-weight: 500; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.6 var(--ui); }
+a { color: var(--link); }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.app { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+
+/* ---- title bar ---- */
+.titlebar { display: flex; align-items: center; gap: 12px; padding: 6px 12px; background: var(--chrome); border-bottom: 1px solid var(--line); min-width: 0; }
+.logo { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; flex-shrink: 0; font: 700 10px var(--ui); letter-spacing: .04em; color: #fff; background: var(--accent); text-decoration: none; }
+.title-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.fname-top { font-size: 17px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menus { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+.menus span { cursor: default; }
+.switch { display: inline-flex; flex-shrink: 0; padding: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.switch button { border: 0; background: transparent; color: var(--muted); font: 500 12px var(--ui); padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.switch button[aria-pressed="true"] { background: var(--sel); color: var(--sel-ink); }
+html[data-ui="vscode"] .titlebar { padding: 4px 10px; gap: 10px; }
+html[data-ui="vscode"] .logo { width: 22px; height: 22px; border-radius: 4px; font-size: 8px; }
+html[data-ui="vscode"] .title-main { flex-direction: row-reverse; align-items: center; gap: 16px; }
+html[data-ui="vscode"] .fname-top { flex: 1; text-align: center; font-size: 12px; color: var(--muted); }
+html[data-ui="vscode"] .fname-top .box { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; padding: 3px 48px; background: #2a2a2a; border: 1px solid #3c3c3c; border-radius: 6px; }
+html[data-ui="vscode"] .menus { font-size: 12.5px; gap: 12px; color: var(--ink); }
+html[data-ui="vscode"] .switch { border-radius: 6px; background: #2a2a2a; border-color: #3c3c3c; }
+html[data-ui="vscode"] .switch button { border-radius: 4px; padding: 3px 10px; }
+html[data-ui="vscode"] .switch button[aria-pressed="true"] { background: var(--accent); }
+
+/* ---- body: rail, sidebar, editor ---- */
+.main { display: grid; grid-template-columns: auto 250px minmax(0, 1fr); min-height: 0; }
+.app.no-side .main { grid-template-columns: auto minmax(0, 1fr); }
+.app.no-side .side { display: none; }
+.rail { display: flex; flex-direction: column; gap: 4px; padding: 8px 6px; background: var(--chrome); border-right: 1px solid var(--line); }
+.rail button, .rail a { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.rail button:hover, .rail a:hover { color: var(--ink); background: var(--chrome-2); }
+.rail svg { width: 20px; height: 20px; }
+html[data-ui="colab"] .rail button[aria-pressed="true"] { color: var(--sel-ink); background: var(--sel); }
+html[data-ui="vscode"] .rail { padding: 4px 0; gap: 0; }
+html[data-ui="vscode"] .rail button, html[data-ui="vscode"] .rail a { width: 48px; height: 48px; border-radius: 0; }
+html[data-ui="vscode"] .rail button:hover, html[data-ui="vscode"] .rail a:hover { background: transparent; }
+html[data-ui="vscode"] .rail button[aria-pressed="true"] { color: #ffffff; box-shadow: inset 2px 0 0 #ffffff; }
+html[data-ui="vscode"] .rail svg { width: 24px; height: 24px; }
+.side { display: flex; flex-direction: column; background: var(--chrome); border-right: 1px solid var(--line); overflow: auto; min-height: 0; }
+html[data-ui="vscode"] .side .files { order: -1; }
+.panel { padding-bottom: 10px; }
+.panel h4 { margin: 0; padding: 12px 14px 6px; font: 500 14px var(--ui); color: var(--ink); }
+html[data-ui="vscode"] .panel h4 { font: 600 11px var(--ui); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 10px 14px 4px; }
+.panel a { display: flex; align-items: center; gap: 8px; padding: 4px 14px; color: var(--ink); text-decoration: none; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel a:hover { background: var(--chrome-2); }
+.panel a.cur, .panel a.on { background: var(--sel); color: var(--sel-ink); }
+html[data-ui="colab"] .panel a { border-radius: 0 16px 16px 0; margin-right: 8px; }
+html[data-ui="vscode"] .panel a { padding: 2px 14px 2px 20px; }
+html[data-ui="vscode"] .panel a.cur { outline: 1px solid var(--accent); outline-offset: -1px; }
+.panel .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fi { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; background: var(--accent); }
+html[data-ui="vscode"] .fi { border-radius: 2px; background: linear-gradient(135deg, #3776ab 50%, #ffd43b 50%); }
+.panel .toc-link::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .5; flex-shrink: 0; }
+.editor { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tabs { display: flex; background: var(--chrome); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { display: flex; align-items: center; gap: 8px; padding: 7px 16px; font-size: 13px; color: #ffffff; background: var(--bg); border-top: 1px solid var(--accent); border-right: 1px solid var(--line); white-space: nowrap; }
+.crumbs { padding: 3px 20px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc { flex: 1; overflow: auto; min-height: 0; scroll-behavior: smooth; scroll-padding-top: 12px; }
+.doc-in { max-width: 980px; margin: 0 auto; padding: 16px 20px 64px; display: flex; flex-direction: column; gap: 6px; counter-reset: cell; }
+.status { display: flex; justify-content: space-between; gap: 12px; padding: 2px 10px; background: var(--accent); color: #ffffff; font-size: 12px; white-space: nowrap; overflow: hidden; }
+
+/* ---- cells ---- */
+.cell { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 75ch; }
+ol, ul { margin: 0; padding-left: 1.4rem; display: flex; flex-direction: column; gap: 4px; }
+p code, li code, td code, .qa code, .lede code { font-family: var(--mono); font-size: .9em; background: var(--icode-bg); color: var(--icode-ink); padding: 1px 5px; border-radius: 4px; }
+.eyebrow { font: 500 12px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--eyebrow); }
+.lede { color: var(--muted); font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 12px var(--mono); background: var(--chip-bg); color: var(--chip-ink); padding: 2px 10px; border-radius: 999px; }
+.chip.level { font-family: var(--ui); background: transparent; border: 1px solid var(--line); color: var(--muted); }
+html[data-ui="colab"] .doc-in { gap: 4px; }
+html[data-ui="colab"] .cell { padding: 10px 16px; border: 1px solid transparent; border-radius: 8px; }
+html[data-ui="colab"] .cell:hover { border-color: var(--cell-line); }
+html[data-ui="colab"] h1 { font: 400 30px/1.25 var(--ui); }
+html[data-ui="colab"] h2 { font: 500 22px/1.3 var(--ui); }
+html[data-ui="colab"] h3 { font: 500 16px/1.4 var(--ui); }
+html[data-ui="vscode"] .doc-in { max-width: 900px; padding: 28px 32px 64px; gap: 30px; }
+html[data-ui="vscode"] h1 { font: 600 28px/1.25 var(--ui); color: #e7e7e7; }
+html[data-ui="vscode"] h2 { font: 600 20px/1.3 var(--ui); color: #e7e7e7; padding-bottom: 6px; border-bottom: 1px solid #3c3c3c; }
+html[data-ui="vscode"] h3 { font: 600 15px/1.4 var(--ui); color: #e7e7e7; }
+html[data-ui="vscode"] .chip { border-radius: 4px; }
+.sub { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---- code cells ---- */
+.code { counter-increment: cell; position: relative; min-width: 0; }
+.code-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.copy { cursor: pointer; font: 500 12px var(--ui); border-radius: 4px; padding: 3px 10px; }
+.cell-body { display: grid; grid-template-columns: 52px minmax(0, 1fr); }
+.gut { font: 12px var(--mono); color: #9aa0a6; text-align: center; padding-top: 11px; user-select: none; }
+.gut::before { content: "[" counter(cell) "]"; }
+pre { margin: 0; overflow-x: auto; font: 13px/1.6 var(--mono); tab-size: 4; }
+.code pre { color: var(--code-ink); padding: 10px 14px 10px 0; }
+.code pre code { display: block; min-width: max-content; counter-reset: ln; font: inherit; }
+.ln { display: block; min-height: 1.6em; padding-right: 16px; }
+.k { color: var(--tok-k); } .s { color: var(--tok-s); } .c { color: var(--tok-c); font-style: italic; } .n { color: var(--tok-n); } .f { color: var(--tok-f); }
+html[data-ui="colab"] .code { background: var(--cell); border-radius: 6px; margin: 2px 0; }
+html[data-ui="colab"] .code-bar { position: absolute; top: 6px; right: 8px; z-index: 1; }
+html[data-ui="colab"] .code-bar .fname { display: none; }
+html[data-ui="colab"] .copy { background: #ffffff; border: 1px solid var(--line); color: var(--muted); }
+html[data-ui="colab"] .copy:hover { color: var(--ink); }
+html[data-ui="vscode"] .code { background: var(--cell); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+html[data-ui="vscode"] .code-bar { background: #1f1f1f; border-bottom: 1px solid var(--line); padding-right: 6px; }
+html[data-ui="vscode"] .code-bar .fname { padding: 6px 14px; font-size: 12px; color: #ffffff; background: var(--cell); border-top: 1px solid var(--accent); border-right: 1px solid var(--line); }
+html[data-ui="vscode"] .copy { background: transparent; border: 1px solid #3c3c3c; color: var(--ink); }
+html[data-ui="vscode"] .copy:hover { background: #2a2d2e; }
+html[data-ui="vscode"] .cell-body { grid-template-columns: minmax(0, 1fr); }
+html[data-ui="vscode"] .gut { display: none; }
+html[data-ui="vscode"] .ln::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 3.6em; padding-right: 1.6em; text-align: right; color: #6e7681; user-select: none; }
+
+/* ---- outputs ---- */
+.out { min-width: 0; }
+.out pre { color: var(--ink); }
+html[data-ui="colab"] .out { padding: 2px 0 6px 52px; }
+html[data-ui="colab"] .out-h { display: none; }
+html[data-ui="colab"] .out pre { padding: 4px 0; }
+html[data-ui="vscode"] .out { background: var(--chrome); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+html[data-ui="vscode"] .out-h { border-bottom: 1px solid var(--line); padding: 0 12px; }
+html[data-ui="vscode"] .out-h::before { content: "TERMINAL"; display: inline-block; padding: 6px 0 4px; font: 500 11px var(--ui); letter-spacing: .05em; color: #e7e7e7; border-bottom: 1px solid #e7e7e7; }
+html[data-ui="vscode"] .out pre { padding: 10px 14px; }
+
+/* ---- tables, formulas, bars ---- */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--line); padding: 6px 12px; text-align: left; vertical-align: top; }
+thead th { background: var(--chrome-2); font-weight: 500; white-space: nowrap; }
+html[data-ui="vscode"] th, html[data-ui="vscode"] td { border-color: #3c3c3c; }
+html[data-ui="vscode"] thead th { background: #252526; color: #e7e7e7; }
 td.num, th.num { text-align: right; white-space: nowrap; }
-.note { font-size: 0.88rem; color: var(--muted); }
-.viva { display: grid; gap: 10px; }
-.qa { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
-.qa b { font-weight: 600; }
-.qa span { color: var(--muted); }
-.conclusion { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; font-size: 1.02rem; }
-.bars { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
-.bar { display: grid; grid-template-columns: minmax(84px, 9rem) 1fr 4.2rem; gap: 12px; align-items: center; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-.track { height: 14px; background: var(--accent-soft); border-radius: 4px; overflow: hidden; }
-.fill { height: 100%; background: var(--accent); border-radius: 4px; }
-.bar b { text-align: right; font-weight: 600; }
-.bars h3 { font-size: 0.9rem; }
-.index { display: grid; gap: 10px; }
-.card { display: grid; grid-template-columns: 3rem 1fr auto; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: inherit; text-decoration: none; }
-.card:hover { border-color: var(--accent); }
-.card .no { font: 700 1.4rem var(--font-display); color: var(--accent); font-variant-numeric: tabular-nums; }
-.card .t { font-weight: 600; } .card .d { font-size: 0.86rem; color: var(--muted); }
-.card .go { font-size: 0.85rem; color: var(--accent); font-weight: 600; white-space: nowrap; }
-.card > div { min-width: 0; }
-@media (max-width: 480px) { .card { grid-template-columns: 2.4rem 1fr; } .card .go { display: none; } }
-</style>
-<main><header><div class="eyebrow">Practical 5 of 12 · Fundamentals of Data Science</div><h1>Feature Scaling</h1><p>Write a Python program using scikit-learn to apply Min-Max Normalization and Standard Scaling (Z-score) on numerical columns and display the transformed values.</p><div class="chips"><span class="chip">pandas</span><span class="chip">scikit-learn</span><span class="chip level">Difficulty: Very easy</span></div></header><section><h2>Aim</h2><p>To apply Min-Max Normalization and Standard Scaling on numerical data using scikit-learn.</p></section><section><h2>Theory</h2><p><b>Feature scaling:</b> bringing numerical columns with different ranges onto a comparable scale.</p><p>Example: Experience is 2 to 10, Salary is 20,000 to 60,000. Without scaling, some algorithms give Salary more importance just because its numbers are bigger.</p><div class="sub"><h3>A. Min-Max Normalization</h3><p>Converts values into a fixed range, 0 to 1 by default.</p><div class="formula">X′ = (X − Xmin) / (Xmax − Xmin)</div></div><div class="sub"><h3>B. Standard Scaling (Z-score)</h3><p>Makes mean = 0 and standard deviation = 1.</p><div class="formula">Z = (X − μ) / σ</div></div><p>Values change, but their order stays the same.</p></section><section><h2>Program</h2><div class="code"><div class="code-bar"><span>practical_05_scaling.py</span><button type="button">Copy</button></div><pre><code>import pandas as pd
+.formula { font: 13.5px/1.7 var(--mono); background: var(--chrome-2); padding: 10px 14px; border-radius: 6px; white-space: pre; overflow-x: auto; }
+html[data-ui="vscode"] .formula { background: var(--chrome); border: 1px solid var(--line); color: var(--tok-n); }
+.note { font-size: 13px; color: var(--muted); }
+.bars { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 6px; }
+.bars h3 { font-size: 14px !important; }
+.bar { display: grid; grid-template-columns: minmax(80px, 8rem) 1fr 4.2rem; gap: 12px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.track { height: 12px; background: var(--track); border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; background: var(--bar); }
+.bar b { text-align: right; font-weight: 500; }
+
+/* ---- viva, conclusion, revision ---- */
+.viva-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ghost { cursor: pointer; font: 500 12.5px var(--ui); color: var(--link); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 4px 12px; }
+.viva { display: grid; gap: 6px; }
+details.qa { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+details.qa summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 2.6rem 1fr auto; gap: 6px; padding: 9px 14px; font-weight: 500; align-items: baseline; }
+details.qa summary::-webkit-details-marker { display: none; }
+details.qa summary::after { content: "+"; color: var(--muted); font-size: 18px; line-height: 1; }
+details.qa[open] summary::after { content: "−"; }
+.qn { font: 600 12px var(--mono); color: var(--eyebrow); }
+details.qa > div { padding: 0 14px 10px calc(14px + 2.6rem + 6px); color: var(--muted); }
+html[data-ui="vscode"] details.qa { background: var(--chrome); }
+.conclusion { border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; font-size: 15px; }
+html[data-ui="vscode"] .conclusion { background: #2b2b2b33; border-left-color: #3c3c3c; color: var(--ink); }
+.revise { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---- pager, index cards ---- */
+.pn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.pn a { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink); background: var(--chrome); }
+.pn a:hover { border-color: var(--link); }
+.pn small { color: var(--muted); font-size: 12px; }
+.pn b { font-weight: 500; }
+.pn .next { grid-column: 2; text-align: right; }
+.stats { display: flex; flex-wrap: wrap; gap: 28px; }
+.stat b { display: block; font: 500 26px/1.1 var(--ui); color: var(--ink); }
+.stat span { font-size: 12.5px; color: var(--muted); }
+.stage { font: 500 12px var(--mono); color: var(--muted); margin-right: 8px; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink); background: var(--bg); transition: border-color .15s, box-shadow .15s; }
+.card:hover { border-color: var(--link); box-shadow: 0 1px 6px rgba(60, 64, 67, .15); }
+.card-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.card .no { font: 600 13px var(--mono); color: var(--eyebrow); }
+.card .t { font-weight: 500; font-size: 15px; }
+.card .d { font-size: 13px; color: var(--muted); }
+.card .file { font: 12px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-ui="vscode"] .card { background: #252526; border-color: #2b2b2b; border-radius: 6px; }
+html[data-ui="vscode"] .card:hover { background: #2a2d2e; border-color: var(--accent); box-shadow: none; }
+
+@media (max-width: 860px) {
+  .main, .app.no-side .main { grid-template-columns: minmax(0, 1fr); }
+  .rail, .side, .menus, .crumbs { display: none !important; }
+  html[data-ui="vscode"] .doc-in { padding: 20px 16px 48px; }
+  html[data-ui="colab"] .doc-in { padding: 10px 8px 48px; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .cell-body { grid-template-columns: 36px minmax(0, 1fr); }
+  html[data-ui="colab"] .out { padding-left: 36px; }
+  .pn { grid-template-columns: 1fr; } .pn .next { grid-column: auto; }
+  .fname-top { font-size: 15px; }
+  html[data-ui="vscode"] .fname-top .box { padding: 3px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .doc { scroll-behavior: auto; } .card { transition: none; } }
+</style></head><body>
+<div class="app" id="app">
+<header class="titlebar">
+  <a class="logo" href="index.html" title="All practicals">FDS</a>
+  <div class="title-main">
+    <div class="fname-top"><span class="only-colab">practical_05_feature_scaling.ipynb</span><span class="only-vs box">practical_05_feature_scaling.py — fds-practicals</span></div>
+    <div class="menus" aria-hidden="true"><span class="only-colab">File</span><span class="only-colab">Edit</span><span class="only-colab">View</span><span class="only-colab">Insert</span><span class="only-colab">Runtime</span><span class="only-colab">Tools</span><span class="only-colab">Help</span><span class="only-vs">File</span><span class="only-vs">Edit</span><span class="only-vs">Selection</span><span class="only-vs">View</span><span class="only-vs">Go</span><span class="only-vs">Run</span><span class="only-vs">Terminal</span><span class="only-vs">Help</span></div>
+  </div>
+  <div class="switch" role="group" aria-label="Interface style">
+    <button type="button" data-set="colab" aria-pressed="true">Colab</button>
+    <button type="button" data-set="vscode" aria-pressed="false">VS Code</button>
+  </div>
+</header>
+<div class="main">
+  <nav class="rail" aria-label="Sidebar">
+    <button type="button" id="side-toggle" aria-pressed="true" title="Show or hide sidebar" aria-label="Show or hide sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>
+    <a href="index.html" title="All practicals" aria-label="All practicals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a>
+  </nav>
+  <aside class="side">
+    <div class="panel toc"><h4><span class="only-colab">Table of contents</span><span class="only-vs">Outline</span></h4><a class="toc-link" href="#aim">Aim</a><a class="toc-link" href="#theory">Theory</a><a class="toc-link" href="#program">Program</a><a class="toc-link" href="#expected-output">Expected output</a><a class="toc-link" href="#important-functions">Important functions</a><a class="toc-link" href="#normalization-vs-standardization">Normalization vs Standardization</a><a class="toc-link" href="#viva-questions">Viva questions</a><a class="toc-link" href="#conclusion">Conclusion</a><a class="toc-link" href="#quick-revision">Quick revision</a></div>
+    <div class="panel files"><h4><span class="only-colab">Files</span><span class="only-vs">Explorer: fds-practicals</span></h4><a href="practical-01-data-loading.html"><span class="fi"></span><span class="nm">practical_01_data_loading<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-02-api-extraction.html"><span class="fi"></span><span class="nm">practical_02_api_extraction<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-03-missing-duplicates.html"><span class="fi"></span><span class="nm">practical_03_missing_duplicates<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-04-outliers.html"><span class="fi"></span><span class="nm">practical_04_outliers<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-05-feature-scaling.html" class="cur"><span class="fi"></span><span class="nm">practical_05_feature_scaling<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-06-encoding.html"><span class="fi"></span><span class="nm">practical_06_encoding<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-07-descriptive-stats.html"><span class="fi"></span><span class="nm">practical_07_descriptive_stats<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-08-correlation.html"><span class="fi"></span><span class="nm">practical_08_correlation<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-09-univariate-viz.html"><span class="fi"></span><span class="nm">practical_09_univariate_viz<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-10-multivariate-viz.html"><span class="fi"></span><span class="nm">practical_10_multivariate_viz<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-11-titanic-eda.html"><span class="fi"></span><span class="nm">practical_11_titanic_eda<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a><a href="practical-12-iris-eda.html"><span class="fi"></span><span class="nm">practical_12_iris_eda<span class="only-colab">.ipynb</span><span class="only-vs">.py</span></span></a></div>
+  </aside>
+  <div class="editor">
+    <div class="tabs only-vs"><div class="tab"><span class="fi"></span>practical_05_feature_scaling.py</div></div>
+    <div class="crumbs only-vs">fds-practicals › practical_05_feature_scaling.py</div>
+    <div class="doc" id="doc"><div class="doc-in"><header class="cell"><div class="eyebrow">Preprocessing · Practical 5 of 12</div><h1>Feature Scaling</h1><p class="lede">Write a Python program using scikit-learn to apply Min-Max Normalization and Standard Scaling (Z-score) on numerical columns and display the transformed values.</p><div class="chips"><span class="chip">pandas</span><span class="chip">scikit-learn</span><span class="chip level">Difficulty: Very easy</span></div></header><section class="cell" id="aim"><h2>Aim</h2><p>To apply Min-Max Normalization and Standard Scaling on numerical data using scikit-learn.</p></section><section class="cell" id="theory"><h2>Theory</h2><p><b>Feature scaling:</b> bringing numerical columns with different ranges onto a comparable scale.</p><p>Example: Experience is 2 to 10, Salary is 20,000 to 60,000. Without scaling, some algorithms give Salary more importance just because its numbers are bigger.</p><div class="sub"><h3>A. Min-Max Normalization</h3><p>Converts values into a fixed range, 0 to 1 by default.</p><div class="formula">X′ = (X − Xmin) / (Xmax − Xmin)</div></div><div class="sub"><h3>B. Standard Scaling (Z-score)</h3><p>Makes mean = 0 and standard deviation = 1.</p><div class="formula">Z = (X − μ) / σ</div></div><p>Values change, but their order stays the same.</p></section><section class="cell" id="program"><h2>Program</h2><div class="code"><div class="code-bar"><span class="fname">practical_05_scaling.py</span><button type="button" class="copy">Copy</button></div><div class="cell-body"><div class="gut" aria-hidden="true"></div><pre><code>import pandas as pd
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 data = {
@@ -108,7 +260,7 @@ print(mm.fit_transform(df))
 # Standard Scaling
 ss = StandardScaler()
 print(&quot;Standard Scaling:&quot;)
-print(ss.fit_transform(df))</code></pre></div></section><section><h2>Expected output</h2><pre class="out">Min-Max Scaling:
+print(ss.fit_transform(df))</code></pre></div></div></section><section class="cell" id="expected-output"><h2>Expected output</h2><div class="out"><div class="out-h"></div><pre>Min-Max Scaling:
 [[0.   0.  ]
  [0.25 0.25]
  [0.5  0.5 ]
@@ -119,26 +271,72 @@ Standard Scaling:
  [-0.70710678 -0.70710678]
  [ 0.          0.        ]
  [ 0.70710678  0.70710678]
- [ 1.41421356  1.41421356]]</pre><p>Both columns give the same result because both are evenly spaced. StandardScaler uses population standard deviation (divides by n).</p></section><section><h2>Important functions</h2><div class="table-wrap"><table><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody><tr><td><code>MinMaxScaler()</code></td><td>Scales data to 0–1 by default</td></tr><tr><td><code>StandardScaler()</code></td><td>Standardizes data to mean 0, std 1</td></tr><tr><td><code>fit()</code></td><td>Calculates scaling parameters (min/max or mean/std)</td></tr><tr><td><code>transform()</code></td><td>Applies the scaling</td></tr><tr><td><code>fit_transform()</code></td><td>Does fit and transform together</td></tr></tbody></table></div></section><section><h2>Normalization vs Standardization</h2><div class="table-wrap"><table><thead><tr><th>Normalization</th><th>Standardization</th></tr></thead><tbody><tr><td>Uses minimum and maximum</td><td>Uses mean and standard deviation</td></tr><tr><td>Range 0 to 1 by default</td><td>No fixed range</td></tr><tr><td><code>MinMaxScaler()</code></td><td><code>StandardScaler()</code></td></tr><tr><td>Rescales data</td><td>Centers and rescales data</td></tr><tr><td>Sensitive to outliers</td><td>Also sensitive to outliers</td></tr></tbody></table></div></section><section><h2>Viva questions</h2><div class="viva"><div class="qa"><b>Q1. What is feature scaling?</b><span>Bringing numerical features onto a comparable scale.</span></div><div class="qa"><b>Q2. Why is it needed?</b><span>So large values do not dominate algorithms that use distances or gradients.</span></div><div class="qa"><b>Q3. Range of Min-Max Normalization?</b><span>0 to 1 by default.</span></div><div class="qa"><b>Q4. Mean and std after standardization?</b><span>Mean 0, standard deviation 1.</span></div><div class="qa"><b>Q5. Which library is used?</b><span>scikit-learn (<code>sklearn.preprocessing</code>).</span></div><div class="qa"><b>Q6. Which algorithms need scaling?</b><span>KNN, K-Means, SVM and PCA.</span></div><div class="qa"><b>Q7. Do Decision Trees need scaling?</b><span>Generally no.</span></div></div></section><section><h2>Conclusion</h2><p class="conclusion">Successfully applied Min-Max Normalization and Standard Scaling to numerical columns using scikit-learn.</p></section><section><h2>Quick revision</h2><div class="code"><div class="code-bar"><span>Remember these lines</span><button type="button">Copy</button></div><pre><code>from sklearn.preprocessing import MinMaxScaler, StandardScaler
+ [ 1.41421356  1.41421356]]</pre></div><p>Both columns give the same result because both are evenly spaced. StandardScaler uses population standard deviation (divides by n).</p></section><section class="cell" id="important-functions"><h2>Important functions</h2><div class="table-wrap"><table><thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody><tr><td><code>MinMaxScaler()</code></td><td>Scales data to 0–1 by default</td></tr><tr><td><code>StandardScaler()</code></td><td>Standardizes data to mean 0, std 1</td></tr><tr><td><code>fit()</code></td><td>Calculates scaling parameters (min/max or mean/std)</td></tr><tr><td><code>transform()</code></td><td>Applies the scaling</td></tr><tr><td><code>fit_transform()</code></td><td>Does fit and transform together</td></tr></tbody></table></div></section><section class="cell" id="normalization-vs-standardization"><h2>Normalization vs Standardization</h2><div class="table-wrap"><table><thead><tr><th>Normalization</th><th>Standardization</th></tr></thead><tbody><tr><td>Uses minimum and maximum</td><td>Uses mean and standard deviation</td></tr><tr><td>Range 0 to 1 by default</td><td>No fixed range</td></tr><tr><td><code>MinMaxScaler()</code></td><td><code>StandardScaler()</code></td></tr><tr><td>Rescales data</td><td>Centers and rescales data</td></tr><tr><td>Sensitive to outliers</td><td>Also sensitive to outliers</td></tr></tbody></table></div></section><section class="cell" id="viva-questions"><h2>Viva questions</h2><div class="viva-bar"><span class="note">Click a question to see its answer.</span><button type="button" class="ghost" id="reveal">Show all answers</button></div><div class="viva"><details class="qa"><summary><span class="qn">Q1</span><span>What is feature scaling?</span></summary><div>Bringing numerical features onto a comparable scale.</div></details><details class="qa"><summary><span class="qn">Q2</span><span>Why is it needed?</span></summary><div>So large values do not dominate algorithms that use distances or gradients.</div></details><details class="qa"><summary><span class="qn">Q3</span><span>Range of Min-Max Normalization?</span></summary><div>0 to 1 by default.</div></details><details class="qa"><summary><span class="qn">Q4</span><span>Mean and std after standardization?</span></summary><div>Mean 0, standard deviation 1.</div></details><details class="qa"><summary><span class="qn">Q5</span><span>Which library is used?</span></summary><div>scikit-learn (<code>sklearn.preprocessing</code>).</div></details><details class="qa"><summary><span class="qn">Q6</span><span>Which algorithms need scaling?</span></summary><div>KNN, K-Means, SVM and PCA.</div></details><details class="qa"><summary><span class="qn">Q7</span><span>Do Decision Trees need scaling?</span></summary><div>Generally no.</div></details></div></section><section class="cell" id="conclusion"><h2>Conclusion</h2><p class="conclusion">Successfully applied Min-Max Normalization and Standard Scaling to numerical columns using scikit-learn.</p></section><section class="cell" id="quick-revision"><h2>Quick revision</h2><div class="revise"><div class="code"><div class="code-bar"><span class="fname">Remember these lines</span><button type="button" class="copy">Copy</button></div><div class="cell-body"><div class="gut" aria-hidden="true"></div><pre><code>from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 print(MinMaxScaler().fit_transform(df))
-print(StandardScaler().fit_transform(df))</code></pre></div></section></main>
+print(StandardScaler().fit_transform(df))</code></pre></div></div></div></section><nav class="pn" aria-label="Other practicals"><a href="practical-04-outliers.html"><small>← Previous</small><b>4. Outlier Detection &amp; Removal</b></a><a class="next" href="practical-06-encoding.html"><small>Next →</small><b>6. Categorical Data Encoding</b></a></nav></div></div>
+  </div>
+</div>
+<footer class="status only-vs"><span>⎇ main</span><span>Practical 5 of 12</span><span>Python · UTF-8 · LF</span></footer>
+</div>
 <script>
-document.querySelectorAll(".code").forEach(function (box) {
-  var code = box.querySelector("code"), btn = box.querySelector("button");
-  var text = code.textContent;
-  code.innerHTML = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
-    /(#.*$)|("[^"\n]*"|'[^'\n]*')|\b(import|as|from|for|in|if|range|print|len|abs|None|True|False)\b|\b(\d+(?:\.\d+)?)\b/gm,
-    function (m, c, s, k) { return '<span class="' + (c ? "c" : s ? "s" : k ? "k" : "n") + '">' + m + "</span>"; });
-  function done(label) { btn.textContent = label; setTimeout(function () { btn.textContent = "Copy"; }, 1800); }
-  function fallback() {
-    var r = document.createRange(); r.selectNodeContents(code);
-    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-    done("Selected, press Ctrl+C");
+(function () {
+  var root = document.documentElement, app = document.getElementById("app");
+  function setUI(u) {
+    root.dataset.ui = u;
+    document.querySelectorAll(".switch button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === u ? "true" : "false"); });
+    try { localStorage.setItem("fds-ui", u); } catch (e) {}
   }
-  btn.addEventListener("click", function () {
-    if (!navigator.clipboard) return fallback();
-    navigator.clipboard.writeText(text).then(function () { done("Copied"); }, fallback);
+  setUI(root.dataset.ui === "vscode" ? "vscode" : "colab");
+  document.querySelectorAll(".switch button").forEach(function (b) { b.addEventListener("click", function () { setUI(b.dataset.set); }); });
+
+  var st = document.getElementById("side-toggle");
+  if (st) st.addEventListener("click", function () {
+    var hide = !app.classList.contains("no-side");
+    app.classList.toggle("no-side", hide);
+    st.setAttribute("aria-pressed", hide ? "false" : "true");
   });
-});
+
+  var RE = /(#.*$)|("[^"]*"|'[^']*')|\b(import|as|from|for|in|if|None|True|False)\b|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)(?=\()/g;
+  function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  document.querySelectorAll(".code").forEach(function (box) {
+    var code = box.querySelector("code"), btn = box.querySelector(".copy"), text = code.textContent;
+    code.innerHTML = text.split("\n").map(function (line) {
+      var h = esc(line).replace(RE, function (m, c, s, k, n) {
+        return '<span class="' + (c ? "c" : s ? "s" : k ? "k" : n ? "n" : "f") + '">' + m + "</span>";
+      });
+      return '<span class="ln">' + (h || " ") + "</span>";
+    }).join("");
+    function done(label) { btn.textContent = label; setTimeout(function () { btn.textContent = "Copy"; }, 1800); }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(code);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      done("Press Ctrl+C");
+    }
+    btn.addEventListener("click", function () {
+      if (!navigator.clipboard) return fallback();
+      navigator.clipboard.writeText(text).then(function () { done("Copied"); }, fallback);
+    });
+  });
+
+  var rv = document.getElementById("reveal");
+  if (rv) rv.addEventListener("click", function () {
+    var open = rv.dataset.open !== "1";
+    document.querySelectorAll("details.qa").forEach(function (d) { d.open = open; });
+    rv.dataset.open = open ? "1" : "0";
+    rv.textContent = open ? "Hide answers" : "Show all answers";
+  });
+
+  var links = {};
+  document.querySelectorAll(".toc a").forEach(function (a) { links[a.hash.slice(1)] = a; });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) for (var k in links) links[k].classList.toggle("on", k === e.target.id);
+      });
+    }, { root: document.getElementById("doc"), rootMargin: "-10% 0px -75% 0px" });
+    document.querySelectorAll(".doc [id]").forEach(function (s) { if (links[s.id]) io.observe(s); });
+  }
+})();
 </script>
+</body></html>
