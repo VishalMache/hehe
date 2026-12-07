@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fundamentals of Networking Practicals</title><meta name="theme-color" content="#e8edf2"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"><style>
+:root{color-scheme:light;--bg:#e8edf2;--ink:#16222e;--muted:#566a7e;--line:#cbd5df;--surface:#fff;--accent:#14639e;--accent-soft:#e2eef8;
+--term:#0e1a26;--term-ink:#d7e3ef;--ok:#1b8a3c;--bad:#b3261e;--chrome:#e4e9ef;--chrome-2:#d3dbe4;
+--font:"Segoe UI","Roboto",system-ui,sans-serif;--mono:"Consolas","Roboto Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--font);padding-block:22px 72px;
+padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+a{color:var(--accent)}
+.wrap{max-width:1140px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.crumb{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.crumb a{text-decoration:none}
+h1,h2,h3{font-family:var(--font);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(1.7rem,4.5vw,2.5rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:700}
+h3{font-size:1.02rem;font-weight:600}
+p{margin:0;max-width:75ch}
+.hd{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--muted);font-size:1.02rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12px var(--mono);background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:999px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+ul,ol{margin:0;padding-left:1.35rem;display:flex;flex-direction:column;gap:5px}
+li::marker{color:var(--accent);font-weight:600}
+code{font-family:var(--mono);font-size:.9em;background:var(--accent-soft);color:#0b4a78;padding:1px 5px;border-radius:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+thead th{background:#eef3f8;font-weight:600;white-space:nowrap}
+.note{font-size:13.5px;color:var(--muted)}
+.tip{border-left:3px solid var(--accent);background:var(--accent-soft);padding:8px 14px;border-radius:0 8px 8px 0;font-size:14px;max-width:80ch}
+.term{border-radius:8px;overflow:hidden;background:var(--term);min-width:0}
+.term-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:#16293b;color:#8fb0cf;font:12px var(--mono)}
+.term pre{margin:0;padding:12px 16px;overflow-x:auto;color:var(--term-ink);font:13.2px/1.6 var(--mono);tab-size:4}
+.cp{font:600 12px var(--font);color:#d7e3ef;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;cursor:pointer}
+.cp:hover{background:rgba(255,255,255,.2)}
+.k{color:#f2a7a0}.s{color:#9fd6a8}.c{color:#7f93a6;font-style:italic}.n{color:#f0cf8a}.f{color:#dcdcaa}
+.viva{display:grid;gap:6px}
+details.qa{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+details.qa summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:2.6rem 1fr auto;gap:6px;padding:9px 14px;font-weight:500;align-items:baseline}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::after{content:"+";color:var(--muted);font-size:18px;line-height:1}
+details.qa[open] summary::after{content:"\2212"}
+.qn{font:600 12px var(--mono);color:var(--accent)}
+details.qa>div{padding:0 14px 10px calc(14px + 2.6rem + 6px);color:var(--muted)}
+.viva-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ghost{cursor:pointer;font:500 13px var(--font);color:var(--accent);background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 12px}
+.concl{border-left:3px solid var(--accent);padding:2px 0 2px 14px;font-size:1.02rem}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pn a{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.pn a:hover{border-color:var(--accent)}
+.pn small{color:var(--muted);font-size:12px}.pn b{font-weight:600}.pn .next{grid-column:2;text-align:right}
+button:focus-visible,a:focus-visible,summary:focus-visible,.dev:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig{margin:0;display:flex;flex-direction:column;gap:6px}
+.fig figcaption{font-size:13px;color:var(--muted)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.calc label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.calc input{font:14px var(--mono);padding:7px 10px;border:1px solid #9fb2c5;border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+.calc-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.calc-out div{background:#f3f7fb;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.calc-out b{display:block;font:600 14px var(--mono);color:var(--ink);margin-top:2px}
+.idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ic{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none;color:var(--ink)}
+.ic:hover{border-color:var(--accent)}
+.ic .no{font:700 13px var(--mono);color:var(--accent)}.ic .t{font-weight:600}.ic .d{font-size:13px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+.card h3{margin-top:6px}
+
+/* ---------------- Packet Tracer window ---------------- */
+.pt{border:1px solid #7f93a8;border-radius:8px;overflow:hidden;background:var(--chrome);box-shadow:0 6px 22px rgba(20,40,60,.18);font:12.5px/1.3 var(--font);color:#1b2733}
+.pt button{font:inherit;color:inherit}
+.pt-title{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:linear-gradient(#f7f9fb,#dfe6ee);border-bottom:1px solid #b6c3d0}
+.pt-title b{font-weight:600}.pt-title .wc{letter-spacing:.9em;color:#4a5b6c;padding-left:.9em}
+.pt-menu{display:flex;flex-wrap:wrap;background:#f6f8fa;border-bottom:1px solid #c8d3de}
+.pt-menu span{padding:4px 10px;cursor:default}
+.pt-tools{display:flex;align-items:center;gap:2px;padding:4px 8px;background:linear-gradient(#f4f7fa,#dbe3ec);border-bottom:1px solid #b6c3d0;flex-wrap:wrap}
+.tb{width:28px;height:26px;display:grid;place-items:center;border:1px solid transparent;background:transparent;border-radius:4px;cursor:default;color:#33475b}
+.tb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+button.tb{cursor:pointer}button.tb:hover{border-color:#8da2b8;background:#eef3f8}
+.tb-sep{width:1px;height:20px;background:#aab8c6;margin:0 5px}
+.tb-txt{margin-left:auto;display:flex;gap:6px;align-items:center}
+.tb-txt button{padding:3px 9px;border:1px solid #8da2b8;background:#f4f7fa;border-radius:4px;cursor:pointer}
+.tb-txt button[aria-pressed="true"]{background:#cfe3f5;border-color:#4b87b9}
+.pt-sub{display:flex;align-items:center;gap:0;background:#dfe6ee;border-bottom:1px solid #b6c3d0;flex-wrap:wrap}
+.pt-sub .tab{padding:5px 14px;border-right:1px solid #b6c3d0;color:#4a5b6c}
+.pt-sub .tab.on{background:#fff;color:#102030;font-weight:600;box-shadow:inset 0 2px 0 #2c7fc0}
+.pt-sub .rt{margin-left:auto;display:flex;gap:14px;padding:0 12px;color:#4a5b6c}
+.pt-body{display:grid;grid-template-columns:minmax(0,1fr) 44px;background:#fff}
+.ws{overflow-x:auto;overflow-y:hidden;background:#fff;border-right:1px solid #b6c3d0}
+#ws-svg{display:block;width:100%;min-width:780px;height:auto}
+.rtools{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;background:linear-gradient(90deg,#e6ecf2,#d4dce5)}
+.rtools .tb{width:32px;height:30px}
+.rtools .tb.act{border-color:#8da2b8;background:#fff}
+.bx rect{fill:none;stroke:#9fb2c5;stroke-width:1.5;stroke-dasharray:6 5}
+.bx text{font:600 13px var(--font);fill:#4a6179}
+.ln-s{stroke:#141414;stroke-width:2}.ln-c{stroke:#141414;stroke-width:2;stroke-dasharray:8 5}
+.ln-w{stroke:#6b7c8f;stroke-width:2;stroke-dasharray:3 5}
+.ln-serial{fill:none;stroke:#d6342c;stroke-width:2.6;stroke-linejoin:round}
+.lk.hot .ln-s,.lk.hot .ln-c,.lk.hot .ln-serial{stroke:#e8590c;stroke-width:3.4}
+.dot{stroke:#222;stroke-width:1}
+.pl,.nm,.ip,.wl{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.pl{font:10px var(--font);fill:#2b3d50}
+.wl{font:600 11px var(--font);fill:#51657a}
+.nm{font:600 12.5px var(--font);fill:#12202e}
+.ip{font:11px var(--mono);fill:#2f5d8a}
+.nt rect{fill:#fffbe0;stroke:#d3c25a}.nt text{font:12px var(--mono);fill:#3d3b21}
+.dev{cursor:pointer}.dev:hover use,.dev:focus use{filter:drop-shadow(0 0 5px rgba(20,99,158,.7))}
+#ws-svg.hide-pl .pl{display:none}
+.pt-time{display:flex;align-items:center;gap:8px;padding:4px 10px;background:linear-gradient(#e9eef3,#cfd8e2);border-top:1px solid #aebccb;flex-wrap:wrap}
+.pt-time .clk{padding:2px 8px;border:1px solid #9fb0c1;background:#f7fafc;border-radius:3px;font-variant-numeric:tabular-nums}
+.pt-time .btn{padding:2px 9px;border:1px solid #9fb0c1;background:#eff3f7;border-radius:3px;color:#33475b}
+.modes{margin-left:auto;display:flex}
+.modes button{padding:5px 14px;border:1px solid #8da2b8;background:#e7edf3;cursor:pointer}
+.modes button:first-child{border-radius:5px 0 0 5px}.modes button:last-child{border-radius:0 5px 5px 0;border-left:0}
+.modes button[aria-selected="true"]{background:#2c7fc0;color:#fff;border-color:#1f6aa5;font-weight:600}
+.sim{background:#f4f7fa;border-top:1px solid #aebccb;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.sim-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sim-h b{margin-right:auto;font-size:13px}
+.sim-h button{padding:4px 12px;border:1px solid #8da2b8;background:#fff;border-radius:4px;cursor:pointer}
+.sim-h button.go{background:#2c7fc0;color:#fff;border-color:#1f6aa5;font-weight:600}
+.evw{max-height:170px;overflow:auto;background:#fff;border:1px solid #b6c3d0}
+.evw table{font-size:12px}.evw th,.evw td{padding:3px 10px}
+.pal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);border-top:1px solid #aebccb;background:#d9e1ea}
+.pal-l{display:grid;grid-template-columns:92px minmax(0,1fr);min-width:0}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px;background:#c9d3de;align-content:start}
+.cats span{height:30px;border:1px solid #9aabbc;background:#eef2f6;border-radius:3px;display:grid;place-items:center}
+.cats span.on{background:#fff;border-color:#2c7fc0}
+.cats svg{width:24px;height:24px}
+.palbody{padding:8px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;background:#e8edf3}
+.palrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.palrow figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:1px;width:78px;text-align:center}
+.palrow figure svg{width:44px;height:44px}
+.palrow figcaption{font-size:11px;color:#33475b}
+.cab{border-top:1px solid #b6c3d0;padding-top:6px;gap:8px}
+.cab span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#33475b;background:#f6f9fb;border:1px solid #b6c3d0;border-radius:3px;padding:2px 7px}
+.cab svg{width:38px;height:10px;overflow:visible}
+.pdul{background:#f4f7fa;border-left:1px solid #aebccb;display:flex;flex-direction:column;min-width:0}
+.pdul-h{padding:4px 10px;font-weight:600;background:#dde5ee;border-bottom:1px solid #aebccb}
+.pdul .evw{max-height:150px;border:0}
+.pdul table{font-size:12px}.pdul th,.pdul td{padding:3px 8px}
+.fire{border:1px solid #8da2b8;background:#fff;border-radius:3px;cursor:pointer;padding:0 6px;line-height:1.3}
+.st-ok{color:#1b8a3c;font-weight:600}.st-bad{color:#b3261e;font-weight:600}
+.dlg-bg{position:fixed;inset:0;background:rgba(15,30,45,.45);display:grid;place-items:center;padding:16px;z-index:50}
+.dlg{width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;background:#eef2f6;border:1px solid #6e86a0;border-radius:6px;box-shadow:0 14px 44px rgba(0,0,0,.4);overflow:hidden;font:13px/1.45 var(--font)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 12px;background:linear-gradient(#f7f9fb,#d9e1ea);border-bottom:1px solid #aebccb;font-weight:600}
+.dlg-h button{border:0;background:transparent;font-size:16px;cursor:pointer;width:30px;height:26px;color:#33475b}
+.dlg-tabs{display:flex;gap:2px;padding:6px 8px 0;background:#d9e1ea;flex-wrap:wrap}
+.dlg-tabs button{border:1px solid #aebccb;border-bottom:0;background:#e6ecf2;padding:5px 12px;border-radius:4px 4px 0 0;cursor:pointer}
+.dlg-tabs button[aria-selected="true"]{background:#fff;font-weight:600}
+.dlg-b{padding:12px 14px;overflow:auto;background:#fff;display:flex;flex-direction:column;gap:10px;min-height:150px}
+.dlg-b table{font-size:12.5px}.dlg-b th,.dlg-b td{padding:4px 9px}
+.dlg-b .fld{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center}
+.dlg-b input{font:13px var(--mono);padding:4px 8px;border:1px solid #9fb2c5;border-radius:3px;background:#f7f9fb;min-width:0}
+.dlg-b pre{margin:0;background:#fff;border:1px solid #9fb2c5;padding:10px 12px;overflow:auto;font:12.5px/1.55 var(--mono);color:#10243a;max-height:340px}
+.dlg-b ul{padding-left:1.1rem}
+.seq text{font:12px var(--font);fill:#16222e}.seq .t2{font:11px var(--font);fill:#566a7e}
+.seq .life{stroke:#8da2b8;stroke-width:2;stroke-dasharray:5 4}.seq .arw{stroke:#14639e;stroke-width:2}
+.seq .box{fill:#e2eef8;stroke:#14639e}
+.cw .grid{stroke:#d7e0e9}.cw .axis{stroke:#33475b}.cw text{font:11px var(--font);fill:#33475b}
+.cw .ssth{stroke:#b3261e;stroke-dasharray:5 4}.cw .line{fill:none;stroke:#14639e;stroke-width:2.6}
+.cw .pt-c{fill:#14639e}.cw .ph{font:600 12px var(--font);fill:#16222e}
+@media (max-width:900px){.pal{grid-template-columns:minmax(0,1fr)}.pdul{border-left:0;border-top:1px solid #aebccb}.idx{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.cols,.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.pal-l{grid-template-columns:minmax(0,1fr)}.cats{grid-template-columns:repeat(6,1fr)}.pn{grid-template-columns:1fr}.pn .next{grid-column:auto}.pt-sub .rt{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><div class="wrap"><header class="hd"><div class="eyebrow">Fundamentals of Networking &middot; Lab</div><h1>Networking Lab Practicals</h1><p class="lede">All 20 practicals with a ready-made Packet Tracer style diagram, aim, theory, procedure, configuration, expected output and viva questions.</p></header><div class="card"><h3>How to use these pages</h3><ul><li>Each page opens with the finished diagram. Click any device to see its addresses, cables and CLI commands.</li><li>Press the envelope to send test packets. Switch to <b>Simulation</b> and press <b>Play</b> to watch the packet travel.</li><li>Build the same network in the real Cisco Packet Tracer by following the procedure. These pages are study aids, not the Packet Tracer program, and outputs shown are typical results.</li></ul></div><section><h2>Network topologies</h2><div class="idx"><a class="ic" href="practical-01-star-bus-topology.html"><span class="no">Practical 1</span><span class="t">Star and Bus Topologies</span><span class="d">Set up and test star and bus network topologies using simulation tools like Cisco Packet Tracer.</span></a><a class="ic" href="practical-02-bus-ring-topology.html"><span class="no">Practical 2</span><span class="t">Bus and Ring Topologies</span><span class="d">Set up and test bus and ring network topologies using simulation tools like Cisco Packet Tracer.</span></a><a class="ic" href="practical-03-ring-star-topology.html"><span class="no">Practical 3</span><span class="t">Ring and Star Topologies</span><span class="d">Set up and test ring and star network topologies using simulation tools like Cisco Packet Tracer.</span></a><a class="ic" href="practical-17-mesh-p2p-topology.html"><span class="no">Practical 17</span><span class="t">Mesh and Point to Point Topologies</span><span class="d">Set up and test mesh and point to point network topologies using simulation tools like Cisco Packet Tracer.</span></a><a class="ic" href="practical-18-mesh-bus-topology.html"><span class="no">Practical 18</span><span class="t">Mesh and Bus Topologies</span><span class="d">Set up and test mesh and bus network topologies using simulation tools like Cisco Packet Tracer.</span></a><a class="ic" href="practical-19-ring-tree-topology.html"><span class="no">Practical 19</span><span class="t">Ring and Tree Topologies</span><span class="d">Set up and test ring and tree network topologies using simulation tools like Cisco Packet Tracer.</span></a><a class="ic" href="practical-20-hybrid-topology.html"><span class="no">Practical 20</span><span class="t">Hybrid Network Topology</span><span class="d">Set up and test a hybrid network topology (star, bus and ring combined) using Cisco Packet Tracer.</span></a></div></section><section><h2>Addressing and LAN</h2><div class="idx"><a class="ic" href="practical-04-ipv4-subnetting.html"><span class="no">Practical 4</span><span class="t">IPv4 Addressing and Subnetting</span><span class="d">Design an IPv4 addressing scheme and implement subnetting in a small network using Cisco Packet Tracer.</span></a><a class="ic" href="practical-12-classful-classless.html"><span class="no">Practical 12</span><span class="t">Classful and Classless Addressing</span><span class="d">Assign IP addresses (classful and classless) and perform subnetting for a given network.</span></a><a class="ic" href="practical-13-small-lan.html"><span class="no">Practical 13</span><span class="t">Small LAN with Switches and Routers</span><span class="d">Configure a small LAN using switches and routers to establish communication between computing nodes.</span></a><a class="ic" href="practical-15-wired-wireless-hybrid.html"><span class="no">Practical 15</span><span class="t">Wired and Wireless Hybrid Network</span><span class="d">Design a hybrid network connecting wired and wireless nodes and test data communication.</span></a></div></section><section><h2>Routing</h2><div class="idx"><a class="ic" href="practical-05-static-routing.html"><span class="no">Practical 5</span><span class="t">Static Routing</span><span class="d">Configure static routing between two routers in Cisco Packet Tracer.</span></a><a class="ic" href="practical-06-rip-routing.html"><span class="no">Practical 6</span><span class="t">Dynamic Routing with RIP</span><span class="d">Configure the dynamic routing protocol RIP in Cisco Packet Tracer.</span></a><a class="ic" href="practical-07-ospf-routing.html"><span class="no">Practical 7</span><span class="t">Dynamic Routing with OSPF</span><span class="d">Configure the dynamic routing protocol OSPF in Cisco Packet Tracer.</span></a></div></section><section><h2>TCP and application protocols</h2><div class="idx"><a class="ic" href="practical-08-tcp-client-server.html"><span class="no">Practical 8</span><span class="t">TCP Client-Server Program</span><span class="d">Implement a TCP client-server program that demonstrates connection establishment and data transfer.</span></a><a class="ic" href="practical-09-tcp-congestion-control.html"><span class="no">Practical 9</span><span class="t">TCP Congestion Control</span><span class="d">Simulate TCP congestion control mechanisms (slow start and congestion avoidance) using Cisco Packet Tracer.</span></a><a class="ic" href="practical-10-flask-http.html"><span class="no">Practical 10</span><span class="t">Web Server and Client with Flask</span><span class="d">Set up a simple web server and client using Python Flask and analyze HTTP requests and responses.</span></a><a class="ic" href="practical-11-ftp-server-client.html"><span class="no">Practical 11</span><span class="t">FTP Server and Client</span><span class="d">Set up an FTP server and client, transfer files, and analyze the protocol behavior using Cisco Packet Tracer.</span></a><a class="ic" href="practical-14-tcp-file-transfer.html"><span class="no">Practical 14</span><span class="t">Reliable File Transfer over TCP</span><span class="d">Implement a TCP client-server program for reliable file transfer using Python.</span></a><a class="ic" href="practical-16-http-ftp-services.html"><span class="no">Practical 16</span><span class="t">HTTP and FTP Services</span><span class="d">Configure and demonstrate HTTP and FTP services using simulation or a local server setup.</span></a></div></section></div></body></html>

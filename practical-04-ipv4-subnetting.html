@@ -1,0 +1,296 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FON 4 IPv4 Addressing and Subnetting</title><meta name="theme-color" content="#e8edf2"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap"><style>
+:root{color-scheme:light;--bg:#e8edf2;--ink:#16222e;--muted:#566a7e;--line:#cbd5df;--surface:#fff;--accent:#14639e;--accent-soft:#e2eef8;
+--term:#0e1a26;--term-ink:#d7e3ef;--ok:#1b8a3c;--bad:#b3261e;--chrome:#e4e9ef;--chrome-2:#d3dbe4;
+--font:"Segoe UI","Roboto",system-ui,sans-serif;--mono:"Consolas","Roboto Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--font);padding-block:22px 72px;
+padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+a{color:var(--accent)}
+.wrap{max-width:1140px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.crumb{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.crumb a{text-decoration:none}
+h1,h2,h3{font-family:var(--font);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(1.7rem,4.5vw,2.5rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.3rem;font-weight:700}
+h3{font-size:1.02rem;font-weight:600}
+p{margin:0;max-width:75ch}
+.hd{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--muted);font-size:1.02rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12px var(--mono);background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:999px}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+ul,ol{margin:0;padding-left:1.35rem;display:flex;flex-direction:column;gap:5px}
+li::marker{color:var(--accent);font-weight:600}
+code{font-family:var(--mono);font-size:.9em;background:var(--accent-soft);color:#0b4a78;padding:1px 5px;border-radius:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+thead th{background:#eef3f8;font-weight:600;white-space:nowrap}
+.note{font-size:13.5px;color:var(--muted)}
+.tip{border-left:3px solid var(--accent);background:var(--accent-soft);padding:8px 14px;border-radius:0 8px 8px 0;font-size:14px;max-width:80ch}
+.term{border-radius:8px;overflow:hidden;background:var(--term);min-width:0}
+.term-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 8px 6px 14px;background:#16293b;color:#8fb0cf;font:12px var(--mono)}
+.term pre{margin:0;padding:12px 16px;overflow-x:auto;color:var(--term-ink);font:13.2px/1.6 var(--mono);tab-size:4}
+.cp{font:600 12px var(--font);color:#d7e3ef;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 10px;cursor:pointer}
+.cp:hover{background:rgba(255,255,255,.2)}
+.k{color:#f2a7a0}.s{color:#9fd6a8}.c{color:#7f93a6;font-style:italic}.n{color:#f0cf8a}.f{color:#dcdcaa}
+.viva{display:grid;gap:6px}
+details.qa{border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+details.qa summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:2.6rem 1fr auto;gap:6px;padding:9px 14px;font-weight:500;align-items:baseline}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::after{content:"+";color:var(--muted);font-size:18px;line-height:1}
+details.qa[open] summary::after{content:"\2212"}
+.qn{font:600 12px var(--mono);color:var(--accent)}
+details.qa>div{padding:0 14px 10px calc(14px + 2.6rem + 6px);color:var(--muted)}
+.viva-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ghost{cursor:pointer;font:500 13px var(--font);color:var(--accent);background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 12px}
+.concl{border-left:3px solid var(--accent);padding:2px 0 2px 14px;font-size:1.02rem}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pn a{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.pn a:hover{border-color:var(--accent)}
+.pn small{color:var(--muted);font-size:12px}.pn b{font-weight:600}.pn .next{grid-column:2;text-align:right}
+button:focus-visible,a:focus-visible,summary:focus-visible,.dev:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fig{margin:0;display:flex;flex-direction:column;gap:6px}
+.fig figcaption{font-size:13px;color:var(--muted)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.calc label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.calc input{font:14px var(--mono);padding:7px 10px;border:1px solid #9fb2c5;border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+.calc-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.calc-out div{background:#f3f7fb;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.calc-out b{display:block;font:600 14px var(--mono);color:var(--ink);margin-top:2px}
+.idx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ic{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none;color:var(--ink)}
+.ic:hover{border-color:var(--accent)}
+.ic .no{font:700 13px var(--mono);color:var(--accent)}.ic .t{font-weight:600}.ic .d{font-size:13px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:start}
+.card h3{margin-top:6px}
+
+/* ---------------- Packet Tracer window ---------------- */
+.pt{border:1px solid #7f93a8;border-radius:8px;overflow:hidden;background:var(--chrome);box-shadow:0 6px 22px rgba(20,40,60,.18);font:12.5px/1.3 var(--font);color:#1b2733}
+.pt button{font:inherit;color:inherit}
+.pt-title{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:linear-gradient(#f7f9fb,#dfe6ee);border-bottom:1px solid #b6c3d0}
+.pt-title b{font-weight:600}.pt-title .wc{letter-spacing:.9em;color:#4a5b6c;padding-left:.9em}
+.pt-menu{display:flex;flex-wrap:wrap;background:#f6f8fa;border-bottom:1px solid #c8d3de}
+.pt-menu span{padding:4px 10px;cursor:default}
+.pt-tools{display:flex;align-items:center;gap:2px;padding:4px 8px;background:linear-gradient(#f4f7fa,#dbe3ec);border-bottom:1px solid #b6c3d0;flex-wrap:wrap}
+.tb{width:28px;height:26px;display:grid;place-items:center;border:1px solid transparent;background:transparent;border-radius:4px;cursor:default;color:#33475b}
+.tb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+button.tb{cursor:pointer}button.tb:hover{border-color:#8da2b8;background:#eef3f8}
+.tb-sep{width:1px;height:20px;background:#aab8c6;margin:0 5px}
+.tb-txt{margin-left:auto;display:flex;gap:6px;align-items:center}
+.tb-txt button{padding:3px 9px;border:1px solid #8da2b8;background:#f4f7fa;border-radius:4px;cursor:pointer}
+.tb-txt button[aria-pressed="true"]{background:#cfe3f5;border-color:#4b87b9}
+.pt-sub{display:flex;align-items:center;gap:0;background:#dfe6ee;border-bottom:1px solid #b6c3d0;flex-wrap:wrap}
+.pt-sub .tab{padding:5px 14px;border-right:1px solid #b6c3d0;color:#4a5b6c}
+.pt-sub .tab.on{background:#fff;color:#102030;font-weight:600;box-shadow:inset 0 2px 0 #2c7fc0}
+.pt-sub .rt{margin-left:auto;display:flex;gap:14px;padding:0 12px;color:#4a5b6c}
+.pt-body{display:grid;grid-template-columns:minmax(0,1fr) 44px;background:#fff}
+.ws{overflow-x:auto;overflow-y:hidden;background:#fff;border-right:1px solid #b6c3d0}
+#ws-svg{display:block;width:100%;min-width:780px;height:auto}
+.rtools{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;background:linear-gradient(90deg,#e6ecf2,#d4dce5)}
+.rtools .tb{width:32px;height:30px}
+.rtools .tb.act{border-color:#8da2b8;background:#fff}
+.bx rect{fill:none;stroke:#9fb2c5;stroke-width:1.5;stroke-dasharray:6 5}
+.bx text{font:600 13px var(--font);fill:#4a6179}
+.ln-s{stroke:#141414;stroke-width:2}.ln-c{stroke:#141414;stroke-width:2;stroke-dasharray:8 5}
+.ln-w{stroke:#6b7c8f;stroke-width:2;stroke-dasharray:3 5}
+.ln-serial{fill:none;stroke:#d6342c;stroke-width:2.6;stroke-linejoin:round}
+.lk.hot .ln-s,.lk.hot .ln-c,.lk.hot .ln-serial{stroke:#e8590c;stroke-width:3.4}
+.dot{stroke:#222;stroke-width:1}
+.pl,.nm,.ip,.wl{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.pl{font:10px var(--font);fill:#2b3d50}
+.wl{font:600 11px var(--font);fill:#51657a}
+.nm{font:600 12.5px var(--font);fill:#12202e}
+.ip{font:11px var(--mono);fill:#2f5d8a}
+.nt rect{fill:#fffbe0;stroke:#d3c25a}.nt text{font:12px var(--mono);fill:#3d3b21}
+.dev{cursor:pointer}.dev:hover use,.dev:focus use{filter:drop-shadow(0 0 5px rgba(20,99,158,.7))}
+#ws-svg.hide-pl .pl{display:none}
+.pt-time{display:flex;align-items:center;gap:8px;padding:4px 10px;background:linear-gradient(#e9eef3,#cfd8e2);border-top:1px solid #aebccb;flex-wrap:wrap}
+.pt-time .clk{padding:2px 8px;border:1px solid #9fb0c1;background:#f7fafc;border-radius:3px;font-variant-numeric:tabular-nums}
+.pt-time .btn{padding:2px 9px;border:1px solid #9fb0c1;background:#eff3f7;border-radius:3px;color:#33475b}
+.modes{margin-left:auto;display:flex}
+.modes button{padding:5px 14px;border:1px solid #8da2b8;background:#e7edf3;cursor:pointer}
+.modes button:first-child{border-radius:5px 0 0 5px}.modes button:last-child{border-radius:0 5px 5px 0;border-left:0}
+.modes button[aria-selected="true"]{background:#2c7fc0;color:#fff;border-color:#1f6aa5;font-weight:600}
+.sim{background:#f4f7fa;border-top:1px solid #aebccb;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.sim-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sim-h b{margin-right:auto;font-size:13px}
+.sim-h button{padding:4px 12px;border:1px solid #8da2b8;background:#fff;border-radius:4px;cursor:pointer}
+.sim-h button.go{background:#2c7fc0;color:#fff;border-color:#1f6aa5;font-weight:600}
+.evw{max-height:170px;overflow:auto;background:#fff;border:1px solid #b6c3d0}
+.evw table{font-size:12px}.evw th,.evw td{padding:3px 10px}
+.pal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px);border-top:1px solid #aebccb;background:#d9e1ea}
+.pal-l{display:grid;grid-template-columns:92px minmax(0,1fr);min-width:0}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px;background:#c9d3de;align-content:start}
+.cats span{height:30px;border:1px solid #9aabbc;background:#eef2f6;border-radius:3px;display:grid;place-items:center}
+.cats span.on{background:#fff;border-color:#2c7fc0}
+.cats svg{width:24px;height:24px}
+.palbody{padding:8px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;background:#e8edf3}
+.palrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.palrow figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:1px;width:78px;text-align:center}
+.palrow figure svg{width:44px;height:44px}
+.palrow figcaption{font-size:11px;color:#33475b}
+.cab{border-top:1px solid #b6c3d0;padding-top:6px;gap:8px}
+.cab span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#33475b;background:#f6f9fb;border:1px solid #b6c3d0;border-radius:3px;padding:2px 7px}
+.cab svg{width:38px;height:10px;overflow:visible}
+.pdul{background:#f4f7fa;border-left:1px solid #aebccb;display:flex;flex-direction:column;min-width:0}
+.pdul-h{padding:4px 10px;font-weight:600;background:#dde5ee;border-bottom:1px solid #aebccb}
+.pdul .evw{max-height:150px;border:0}
+.pdul table{font-size:12px}.pdul th,.pdul td{padding:3px 8px}
+.fire{border:1px solid #8da2b8;background:#fff;border-radius:3px;cursor:pointer;padding:0 6px;line-height:1.3}
+.st-ok{color:#1b8a3c;font-weight:600}.st-bad{color:#b3261e;font-weight:600}
+.dlg-bg{position:fixed;inset:0;background:rgba(15,30,45,.45);display:grid;place-items:center;padding:16px;z-index:50}
+.dlg{width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;background:#eef2f6;border:1px solid #6e86a0;border-radius:6px;box-shadow:0 14px 44px rgba(0,0,0,.4);overflow:hidden;font:13px/1.45 var(--font)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 12px;background:linear-gradient(#f7f9fb,#d9e1ea);border-bottom:1px solid #aebccb;font-weight:600}
+.dlg-h button{border:0;background:transparent;font-size:16px;cursor:pointer;width:30px;height:26px;color:#33475b}
+.dlg-tabs{display:flex;gap:2px;padding:6px 8px 0;background:#d9e1ea;flex-wrap:wrap}
+.dlg-tabs button{border:1px solid #aebccb;border-bottom:0;background:#e6ecf2;padding:5px 12px;border-radius:4px 4px 0 0;cursor:pointer}
+.dlg-tabs button[aria-selected="true"]{background:#fff;font-weight:600}
+.dlg-b{padding:12px 14px;overflow:auto;background:#fff;display:flex;flex-direction:column;gap:10px;min-height:150px}
+.dlg-b table{font-size:12.5px}.dlg-b th,.dlg-b td{padding:4px 9px}
+.dlg-b .fld{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center}
+.dlg-b input{font:13px var(--mono);padding:4px 8px;border:1px solid #9fb2c5;border-radius:3px;background:#f7f9fb;min-width:0}
+.dlg-b pre{margin:0;background:#fff;border:1px solid #9fb2c5;padding:10px 12px;overflow:auto;font:12.5px/1.55 var(--mono);color:#10243a;max-height:340px}
+.dlg-b ul{padding-left:1.1rem}
+.seq text{font:12px var(--font);fill:#16222e}.seq .t2{font:11px var(--font);fill:#566a7e}
+.seq .life{stroke:#8da2b8;stroke-width:2;stroke-dasharray:5 4}.seq .arw{stroke:#14639e;stroke-width:2}
+.seq .box{fill:#e2eef8;stroke:#14639e}
+.cw .grid{stroke:#d7e0e9}.cw .axis{stroke:#33475b}.cw text{font:11px var(--font);fill:#33475b}
+.cw .ssth{stroke:#b3261e;stroke-dasharray:5 4}.cw .line{fill:none;stroke:#14639e;stroke-width:2.6}
+.cw .pt-c{fill:#14639e}.cw .ph{font:600 12px var(--font);fill:#16222e}
+@media (max-width:900px){.pal{grid-template-columns:minmax(0,1fr)}.pdul{border-left:0;border-top:1px solid #aebccb}.idx{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.cols,.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.pal-l{grid-template-columns:minmax(0,1fr)}.cats{grid-template-columns:repeat(6,1fr)}.pn{grid-template-columns:1fr}.pn .next{grid-column:auto}.pt-sub .rt{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><div class="wrap"><nav class="crumb"><a href="index.html">Fundamentals of Networking</a><span>/</span><span>Practical 4</span></nav><header class="hd"><div class="eyebrow">Addressing and LAN &middot; Practical 4 of 20</div><h1>IPv4 Addressing and Subnetting</h1><p class="lede">To design an IPv4 addressing scheme and implement subnetting in a small network using Cisco Packet Tracer.</p><div class="chips"><span class="chip">Cisco Packet Tracer</span><span class="chip">Subnetting</span></div></header><figure class="fig"><div class="pt" id="pt">
+<div class="pt-title"><b>Cisco Packet Tracer - practical_04_ipv4_subnetting.pkt</b><span class="wc" aria-hidden="true">_&#9633;&#10005;</span></div>
+<div class="pt-menu" aria-hidden="true"><span>File</span><span>Edit</span><span>Options</span><span>View</span><span>Tools</span><span>Extensions</span><span>Window</span><span>Help</span></div>
+<div class="pt-tools"><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h6l4 4v12H5z"/><path d="M11 2v4h4"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15V5h5l2 2h6v3"/><path d="M2 15l3-6h12l-3 6z"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h11l3 3v11H3z"/><path d="M6 3v5h7V3M6 17v-6h8v6"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7V3h10v4M5 14H3V8h14v6h-2M5 12h10v5H5z"/></svg></span><span class="tb-sep"></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 7V4H3v10h4"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="12" height="13" rx="1"/><path d="M8 4V2h4v2M7 9h6M7 12h6"/></svg></span><span class="tb-sep"></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9h8a4 4 0 010 8H8M4 9l3-3M4 9l3 3"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 9H8a4 4 0 000 8h4M16 9l-3-3M16 9l-3 3"/></svg></span><span class="tb-sep"></span><button class="tb" type="button" id="zin" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5"/><path d="M13 13l4 4M9 7v4M7 9h4"/></svg></button><button class="tb" type="button" id="zout" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5"/><path d="M13 13l4 4M7 9h4"/></svg></button><button class="tb" type="button" id="zfit" title="Reset zoom" aria-label="Reset zoom"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5"/><path d="M13 13l4 4M7 7h4v4"/></svg></button><span class="tb-txt"><button type="button" id="plbl" aria-pressed="true">Port labels</button></span></div>
+<div class="pt-sub"><span class="tab on">Logical</span><span class="tab">Physical</span><span class="rt"><span>[Root]</span><span>New Cluster</span><span>Move Object</span><span>Viewport</span></span></div>
+<div class="pt-body"><div class="ws" id="ws"><svg id="ws-svg" viewBox="0 0 1000 525" role="img" aria-label="Network diagram"><defs>
+<symbol id="i-pc" viewBox="-32 -32 64 64"><rect x="-21" y="-25" width="42" height="29" rx="3" fill="#d5dde7" stroke="#55677a" stroke-width="2"/><rect x="-17" y="-21" width="34" height="21" rx="1" fill="#2f78c4"/><rect x="-4" y="4" width="8" height="6" fill="#aab6c4" stroke="#55677a"/><rect x="-14" y="10" width="28" height="5" rx="2" fill="#c3ccd8" stroke="#55677a" stroke-width="1.5"/><rect x="-24" y="19" width="48" height="8" rx="2" fill="#e8edf3" stroke="#55677a" stroke-width="1.5"/></symbol>
+<symbol id="i-laptop" viewBox="-32 -32 64 64"><rect x="-19" y="-24" width="38" height="26" rx="3" fill="#d5dde7" stroke="#55677a" stroke-width="2"/><rect x="-15" y="-20" width="30" height="18" fill="#2f78c4"/><path d="M-27 8H27L22 19H-22Z" fill="#c3ccd8" stroke="#55677a" stroke-width="2"/></symbol>
+<symbol id="i-server" viewBox="-32 -32 64 64"><rect x="-15" y="-28" width="30" height="56" rx="3" fill="#a9b8ca" stroke="#4c5d70" stroke-width="2"/><g stroke="#4c5d70" stroke-width="2"><path d="M-11 -17H11M-11 -7H11M-11 3H11"/></g><circle cx="-7" cy="18" r="2.6" fill="#37b36b"/><circle cx="1" cy="18" r="2.6" fill="#37b36b"/></symbol>
+<symbol id="i-switch" viewBox="-32 -32 64 64"><rect x="-30" y="-13" width="60" height="26" rx="3" fill="#3b8fd4" stroke="#1d4f7c" stroke-width="2"/><g stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-23 -4H-7M-11 -8L-7 -4L-11 0"/><path d="M-7 5H-23M-19 1L-23 5L-19 9"/><path d="M7 -4H23M19 -8L23 -4L19 0"/><path d="M23 5H7M11 1L7 5L11 9"/></g></symbol>
+<symbol id="i-router" viewBox="-32 -32 64 64"><path d="M-28 -6V10C-28 21 28 21 28 10V-6" fill="#3b8fd4" stroke="#1d4f7c" stroke-width="2"/><ellipse cx="0" cy="-6" rx="28" ry="13" fill="#5aa5e0" stroke="#1d4f7c" stroke-width="2"/><g stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-17 -6H17M-12 -10L-17 -6L-12 -2M12 -10L17 -6L12 -2"/><path d="M0 -15V3M-4 -11L0 -15L4 -11M-4 -1L0 3L4 -1"/></g></symbol>
+<symbol id="i-hub" viewBox="-32 -32 64 64"><rect x="-30" y="-11" width="60" height="22" rx="3" fill="#9db2c8" stroke="#4c5d70" stroke-width="2"/><g fill="#4c5d70"><rect x="-24" y="-4" width="7" height="9"/><rect x="-14" y="-4" width="7" height="9"/><rect x="-4" y="-4" width="7" height="9"/><rect x="6" y="-4" width="7" height="9"/><rect x="16" y="-4" width="7" height="9"/></g></symbol>
+<symbol id="i-ap" viewBox="-32 -32 64 64"><rect x="-24" y="-2" width="48" height="17" rx="3" fill="#7ab0e0" stroke="#1d4f7c" stroke-width="2"/><path d="M-13 -2V-13M13 -2V-13" stroke="#1d4f7c" stroke-width="3" stroke-linecap="round"/><g fill="none" stroke="#1d4f7c" stroke-width="2" stroke-linecap="round"><path d="M-6 -19Q0 -24 6 -19"/><path d="M-11 -23Q0 -31 11 -23"/></g><circle cx="-14" cy="7" r="2.4" fill="#37b36b"/></symbol>
+<symbol id="i-phone" viewBox="-32 -32 64 64"><rect x="-11" y="-24" width="22" height="48" rx="4" fill="#33414f" stroke="#1b2733" stroke-width="2"/><rect x="-8" y="-19" width="16" height="33" fill="#6fb2ee"/><circle cx="0" cy="19" r="2.2" fill="#9fb0c0"/></symbol>
+</defs><g class="bx"><rect x="50" y="250" width="300" height="260" rx="10"/><text x="64" y="498">LAN A  192.168.10.0/26</text></g><g class="bx"><rect x="350" y="250" width="300" height="260" rx="10"/><text x="364" y="498">LAN B  192.168.10.64/26</text></g><g class="bx"><rect x="650" y="250" width="300" height="260" rx="10"/><text x="664" y="498">LAN C  192.168.10.128/26</text></g><g class="lk" data-a="R1" data-b="Switch0"><line class="ln-s" x1="500" y1="85" x2="200" y2="310"/><circle class="dot" cx="468.0" cy="109.0" r="4.5" fill="#2fbf4a"/><text class="pl" x="435.0" y="118.0" text-anchor="middle">Gig0/0</text><circle class="dot" cx="232.0" cy="286.0" r="4.5" fill="#2fbf4a"/><text class="pl" x="265.0" y="283.0" text-anchor="middle">Fa0/1</text></g><g class="lk" data-a="PC0" data-b="Switch0"><line class="ln-s" x1="130" y1="420" x2="200" y2="310"/><circle class="dot" cx="151.5" cy="386.3" r="4.5" fill="#2fbf4a"/><text class="pl" x="177.7" y="376.1" text-anchor="middle">Fa0</text><circle class="dot" cx="178.5" cy="343.7" r="4.5" fill="#2fbf4a"/><text class="pl" x="152.3" y="359.9" text-anchor="middle">Fa0/2</text></g><g class="lk" data-a="PC1" data-b="Switch0"><line class="ln-s" x1="270" y1="420" x2="200" y2="310"/><circle class="dot" cx="248.5" cy="386.3" r="4.5" fill="#2fbf4a"/><text class="pl" x="247.7" y="359.9" text-anchor="middle">Fa0</text><circle class="dot" cx="221.5" cy="343.7" r="4.5" fill="#2fbf4a"/><text class="pl" x="222.3" y="376.1" text-anchor="middle">Fa0/3</text></g><g class="lk" data-a="R1" data-b="Switch1"><line class="ln-s" x1="500" y1="85" x2="500" y2="310"/><circle class="dot" cx="500.0" cy="125.0" r="4.5" fill="#2fbf4a"/><text class="pl" x="485.0" y="158.0" text-anchor="middle">Gig0/1</text><circle class="dot" cx="500.0" cy="270.0" r="4.5" fill="#2fbf4a"/><text class="pl" x="515.0" y="243.0" text-anchor="middle">Fa0/1</text></g><g class="lk" data-a="PC2" data-b="Switch1"><line class="ln-s" x1="430" y1="420" x2="500" y2="310"/><circle class="dot" cx="451.5" cy="386.3" r="4.5" fill="#2fbf4a"/><text class="pl" x="477.7" y="376.1" text-anchor="middle">Fa0</text><circle class="dot" cx="478.5" cy="343.7" r="4.5" fill="#2fbf4a"/><text class="pl" x="452.3" y="359.9" text-anchor="middle">Fa0/2</text></g><g class="lk" data-a="PC3" data-b="Switch1"><line class="ln-s" x1="570" y1="420" x2="500" y2="310"/><circle class="dot" cx="548.5" cy="386.3" r="4.5" fill="#2fbf4a"/><text class="pl" x="547.7" y="359.9" text-anchor="middle">Fa0</text><circle class="dot" cx="521.5" cy="343.7" r="4.5" fill="#2fbf4a"/><text class="pl" x="522.3" y="376.1" text-anchor="middle">Fa0/3</text></g><g class="lk" data-a="R1" data-b="Switch2"><line class="ln-s" x1="500" y1="85" x2="800" y2="310"/><circle class="dot" cx="532.0" cy="109.0" r="4.5" fill="#2fbf4a"/><text class="pl" x="547.0" y="142.0" text-anchor="middle">Gig0/2</text><circle class="dot" cx="768.0" cy="286.0" r="4.5" fill="#2fbf4a"/><text class="pl" x="753.0" y="259.0" text-anchor="middle">Fa0/1</text></g><g class="lk" data-a="PC4" data-b="Switch2"><line class="ln-s" x1="730" y1="420" x2="800" y2="310"/><circle class="dot" cx="751.5" cy="386.3" r="4.5" fill="#2fbf4a"/><text class="pl" x="777.7" y="376.1" text-anchor="middle">Fa0</text><circle class="dot" cx="778.5" cy="343.7" r="4.5" fill="#2fbf4a"/><text class="pl" x="752.3" y="359.9" text-anchor="middle">Fa0/2</text></g><g class="lk" data-a="PC5" data-b="Switch2"><line class="ln-s" x1="870" y1="420" x2="800" y2="310"/><circle class="dot" cx="848.5" cy="386.3" r="4.5" fill="#2fbf4a"/><text class="pl" x="847.7" y="359.9" text-anchor="middle">Fa0</text><circle class="dot" cx="821.5" cy="343.7" r="4.5" fill="#2fbf4a"/><text class="pl" x="822.3" y="376.1" text-anchor="middle">Fa0/3</text></g><g class="dev" tabindex="0" role="button" aria-label="R1, open details" data-n="R1"><use href="#i-router" x="468" y="53" width="64" height="64"/><text class="nm" x="500" y="57" text-anchor="middle">R1</text></g><g class="dev" tabindex="0" role="button" aria-label="Switch0, open details" data-n="Switch0"><use href="#i-switch" x="168" y="278" width="64" height="64"/><text class="nm" x="200" y="287" text-anchor="middle">Switch0</text></g><g class="dev" tabindex="0" role="button" aria-label="PC0, open details" data-n="PC0"><use href="#i-pc" x="98" y="388" width="64" height="64"/><text class="nm" x="130" y="464" text-anchor="middle">PC0</text><text class="ip" x="130" y="477" text-anchor="middle">192.168.10.2</text></g><g class="dev" tabindex="0" role="button" aria-label="PC1, open details" data-n="PC1"><use href="#i-pc" x="238" y="388" width="64" height="64"/><text class="nm" x="270" y="464" text-anchor="middle">PC1</text><text class="ip" x="270" y="477" text-anchor="middle">192.168.10.3</text></g><g class="dev" tabindex="0" role="button" aria-label="Switch1, open details" data-n="Switch1"><use href="#i-switch" x="468" y="278" width="64" height="64"/><text class="nm" x="536" y="296" text-anchor="start">Switch1</text></g><g class="dev" tabindex="0" role="button" aria-label="PC2, open details" data-n="PC2"><use href="#i-pc" x="398" y="388" width="64" height="64"/><text class="nm" x="430" y="464" text-anchor="middle">PC2</text><text class="ip" x="430" y="477" text-anchor="middle">192.168.10.66</text></g><g class="dev" tabindex="0" role="button" aria-label="PC3, open details" data-n="PC3"><use href="#i-pc" x="538" y="388" width="64" height="64"/><text class="nm" x="570" y="464" text-anchor="middle">PC3</text><text class="ip" x="570" y="477" text-anchor="middle">192.168.10.67</text></g><g class="dev" tabindex="0" role="button" aria-label="Switch2, open details" data-n="Switch2"><use href="#i-switch" x="768" y="278" width="64" height="64"/><text class="nm" x="800" y="287" text-anchor="middle">Switch2</text></g><g class="dev" tabindex="0" role="button" aria-label="PC4, open details" data-n="PC4"><use href="#i-pc" x="698" y="388" width="64" height="64"/><text class="nm" x="730" y="464" text-anchor="middle">PC4</text><text class="ip" x="730" y="477" text-anchor="middle">192.168.10.130</text></g><g class="dev" tabindex="0" role="button" aria-label="PC5, open details" data-n="PC5"><use href="#i-pc" x="838" y="388" width="64" height="64"/><text class="nm" x="870" y="464" text-anchor="middle">PC5</text><text class="ip" x="870" y="477" text-anchor="middle">192.168.10.131</text></g><g id="overlay"></g></svg></div><div class="rtools"><span class="tb act" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l10 7-4 1 3 5-2 1-3-5-4 3z"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16M10 2l-2 2M10 2l2 2M10 18l-2-2M10 18l2-2M2 10l2-2M2 10l2 2M18 10l-2-2M18 10l-2 2"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h12v10l-4 4H4z"/><path d="M12 17v-4h4M7 7h6M7 10h4"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6h10M8 6V4h4v2M6 6l1 11h6l1-11"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5"/><path d="M13 13l4 4"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 15l2-9 7-3 3 8-6 4z"/></svg></span><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16V4h12M4 16l6-6M12 16h4v-4"/></svg></span><button class="tb act" type="button" id="send" title="Add Simple PDU: send all test packets" aria-label="Send test packets"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="1"/><path d="M3 5l7 5 7-5"/></svg></button><span class="tb" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="5" width="14" height="10" rx="1"/><path d="M3 5l7 5 7-5M14 3v4M12 5h4"/></svg></span></div></div>
+<div class="pt-time"><span class="clk" id="clk">Time: 00:00:00</span><span class="btn">Power Cycle Devices</span><span class="btn">Fast Forward Time</span>
+<div class="modes" role="tablist" aria-label="Mode"><button type="button" role="tab" id="m-rt" aria-selected="true">Realtime</button><button type="button" role="tab" id="m-sim" aria-selected="false">Simulation</button></div></div>
+<div class="sim" id="sim" hidden><div class="sim-h"><b>Simulation Panel: Event List</b><button type="button" id="reset">Reset Simulation</button><button type="button" id="play" class="go">Play</button></div>
+<div class="evw"><table><thead><tr><th>Time (sec)</th><th>Last Device</th><th>At Device</th><th>Type</th></tr></thead><tbody id="evb"></tbody></table></div></div>
+<div class="pal"><div class="pal-l"><div class="cats" aria-hidden="true"><span class="on"><svg viewBox="-32 -32 64 64"><use href="#i-router" x="-32" y="-32" width="64" height="64"/></svg></span><span class=""><svg viewBox="-32 -32 64 64"><use href="#i-pc" x="-32" y="-32" width="64" height="64"/></svg></span><span class=""><svg viewBox="-32 -32 64 64"><use href="#i-ap" x="-32" y="-32" width="64" height="64"/></svg></span><span class=""><svg viewBox="-32 -32 64 64"><use href="#i-hub" x="-32" y="-32" width="64" height="64"/></svg></span><span class=""><svg viewBox="-32 -32 64 64"><use href="#i-server" x="-32" y="-32" width="64" height="64"/></svg></span><span class=""><svg viewBox="-32 -32 64 64"><use href="#i-switch" x="-32" y="-32" width="64" height="64"/></svg></span></div><div class="palbody"><div class="palrow"><figure><svg viewBox="-32 -32 64 64"><use href="#i-pc" x="-32" y="-32" width="64" height="64"/></svg><figcaption>PC-PT</figcaption></figure><figure><svg viewBox="-32 -32 64 64"><use href="#i-switch" x="-32" y="-32" width="64" height="64"/></svg><figcaption>2960-24TT</figcaption></figure><figure><svg viewBox="-32 -32 64 64"><use href="#i-router" x="-32" y="-32" width="64" height="64"/></svg><figcaption>2911</figcaption></figure></div><div class="palrow cab"><span><svg viewBox="0 0 38 10"><line x1="0" y1="5" x2="38" y2="5" stroke="#141414" stroke-width="2"/></svg>Copper Straight-Through</span></div></div></div>
+<div class="pdul"><div class="pdul-h">Scenario 0 - User Created PDU List</div><div class="evw"><table><thead><tr><th>Fire</th><th>Last Status</th><th>Source</th><th>Destination</th><th>Type</th></tr></thead><tbody id="pdub"><tr data-i="0"><td><button class="fire" type="button" data-fire="0" aria-label="Send packet 1">&#9993;</button></td><td class="st">-</td><td>PC0</td><td>PC5</td><td>ICMP</td></tr><tr data-i="1"><td><button class="fire" type="button" data-fire="1" aria-label="Send packet 2">&#9993;</button></td><td class="st">-</td><td>PC1</td><td>PC2</td><td>ICMP</td></tr></tbody></table></div></div></div>
+</div>
+<div class="dlg-bg" id="dlg" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg-h"><span id="dlg-t"></span><button type="button" id="dlg-x" aria-label="Close">&#10005;</button></div><div class="dlg-tabs" id="dlg-tabs" role="tablist"></div><div class="dlg-b" id="dlg-b"></div></div></div><figcaption>Ready-made diagram for this practical. Click a device to open its window (addresses, CLI commands, cables). Press the envelope to send the test packets, or switch to Simulation and press Play to watch them move.</figcaption></figure><section id="aim"><h2>Aim</h2><div class="card"><p>To design an IPv4 addressing scheme and implement subnetting in a small network using Cisco Packet Tracer.</p></div></section><section id="theory"><h2>Theory</h2><div class="card"><p>An <b>IPv4 address</b> has 32 bits written as four decimal octets (for example 192.168.10.1). One part of the address identifies the <b>network</b>, the rest identifies the <b>host</b>. The <b>subnet mask</b> shows which bits belong to the network. In CIDR notation <code>/26</code> means the first 26 bits are the network part.</p><p><b>Subnetting</b> splits one large network into smaller subnets by borrowing bits from the host part.</p><ul><li>Subnets created = 2<sup>n</sup>, where n is the number of borrowed bits.</li><li>Usable hosts per subnet = 2<sup>h</sup> &minus; 2, where h is the number of host bits left (network and broadcast addresses cannot be used).</li><li>Block size = 256 &minus; the last non-255 mask octet.</li></ul><p><b>Our design:</b> the given network is <b>192.168.10.0/24</b> (Class C). We need 3 LANs and want one spare subnet, so 4 subnets are required. Borrow 2 bits (2<sup>2</sup> = 4), giving <code>/26</code> = <code>255.255.255.192</code>, block size 64 and 2<sup>6</sup> &minus; 2 = 62 hosts per subnet. The router interface of each LAN takes the first usable address and acts as the default gateway.</p><h3>Subnet table</h3><div class="tw"><table><thead><tr><th>Subnet</th><th>Network address</th><th>Mask</th><th>First host</th><th>Last host</th><th>Broadcast</th><th>Use</th></tr></thead><tbody><tr><td>1</td><td>192.168.10.0/26</td><td>255.255.255.192</td><td>192.168.10.1</td><td>192.168.10.62</td><td>192.168.10.63</td><td>LAN A</td></tr><tr><td>2</td><td>192.168.10.64/26</td><td>255.255.255.192</td><td>192.168.10.65</td><td>192.168.10.126</td><td>192.168.10.127</td><td>LAN B</td></tr><tr><td>3</td><td>192.168.10.128/26</td><td>255.255.255.192</td><td>192.168.10.129</td><td>192.168.10.190</td><td>192.168.10.191</td><td>LAN C</td></tr><tr><td>4</td><td>192.168.10.192/26</td><td>255.255.255.192</td><td>192.168.10.193</td><td>192.168.10.254</td><td>192.168.10.255</td><td>Spare</td></tr></tbody></table></div></div></section><section id="subnet-calculator"><h2>Subnet calculator</h2><div class="card"><p>Type any address and prefix to check a subnet. Try <code>192.168.10.70</code> with <code>/26</code>.</p><div class="card"><div class="calc"><label>IPv4 address<input id="c-ip" value="192.168.10.70" inputmode="decimal" autocomplete="off"></label><label>Prefix length (0 to 32)<input id="c-p" value="26" inputmode="numeric" autocomplete="off"></label></div><div class="calc-out" id="c-out"></div></div></div></section><section id="requirements"><h2>Requirements</h2><div class="card"><div class="two"><div class="tw"><table><thead><tr><th>Device model</th><th>Type</th><th>Qty</th></tr></thead><tbody><tr><td>PC-PT</td><td>End device</td><td>6</td></tr><tr><td>2960-24TT</td><td>Network device</td><td>3</td></tr><tr><td>2911</td><td>Network device</td><td>1</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Cable</th><th>Qty</th></tr></thead><tbody><tr><td>Copper Straight-Through</td><td>9</td></tr></tbody></table></div></div></div></section><section id="procedure"><h2>Procedure</h2><div class="card"><ol><li>Open Cisco Packet Tracer, <b>Logical</b> workspace.</li><li>Place one <b>2911</b> router, three <b>2960-24TT</b> switches and six PCs as in the diagram.</li><li>Connect <b>R1 Gig0/0, Gig0/1, Gig0/2</b> to the three switches with <b>Copper Straight-Through</b> cables, then connect two PCs to each switch (straight-through).</li><li>Click <b>R1</b>, open the <b>CLI</b> tab and enter the commands from the configuration section. Every interface must show <b>up/up</b>.</li><li>Configure each PC with the IP address, subnet mask <b>255.255.255.192</b> and default gateway from the addressing table.</li><li>Test: ping the gateway first, then a PC in the same LAN, then a PC in another LAN (see testing table).</li><li>Optional: switch to <b>Simulation</b> mode and send a PDU from PC0 to PC5 to see the packet pass through R1.</li><li>Save the file.</li></ol></div></section><section id="addressing-table"><h2>Addressing table</h2><div class="card"><div class="tw"><table><thead><tr><th>Device</th><th>Interface</th><th>IP address</th><th>Subnet mask</th><th>Gateway</th></tr></thead><tbody><tr><td>R1</td><td>GigabitEthernet0/0</td><td>192.168.10.1</td><td>255.255.255.192</td><td>-</td></tr><tr><td>R1</td><td>GigabitEthernet0/1</td><td>192.168.10.65</td><td>255.255.255.192</td><td>-</td></tr><tr><td>R1</td><td>GigabitEthernet0/2</td><td>192.168.10.129</td><td>255.255.255.192</td><td>-</td></tr><tr><td>PC0</td><td>FastEthernet0</td><td>192.168.10.2</td><td>255.255.255.192</td><td>192.168.10.1</td></tr><tr><td>PC1</td><td>FastEthernet0</td><td>192.168.10.3</td><td>255.255.255.192</td><td>192.168.10.1</td></tr><tr><td>PC2</td><td>FastEthernet0</td><td>192.168.10.66</td><td>255.255.255.192</td><td>192.168.10.65</td></tr><tr><td>PC3</td><td>FastEthernet0</td><td>192.168.10.67</td><td>255.255.255.192</td><td>192.168.10.65</td></tr><tr><td>PC4</td><td>FastEthernet0</td><td>192.168.10.130</td><td>255.255.255.192</td><td>192.168.10.129</td></tr><tr><td>PC5</td><td>FastEthernet0</td><td>192.168.10.131</td><td>255.255.255.192</td><td>192.168.10.129</td></tr></tbody></table></div></div></section><section id="configuration"><h2>Configuration</h2><div class="card"><p>Router <b>R1</b>, CLI tab:</p><div class="term" data-lang="cli"><div class="term-h"><span>R1 CLI</span><button type="button" class="cp">Copy</button></div><pre><code>Router&gt;enable
+Router#configure terminal
+Router(config)#hostname R1
+R1(config)#interface GigabitEthernet0/0
+R1(config-if)#ip address 192.168.10.1 255.255.255.192
+R1(config-if)#no shutdown
+R1(config-if)#exit
+R1(config)#interface GigabitEthernet0/1
+R1(config-if)#ip address 192.168.10.65 255.255.255.192
+R1(config-if)#no shutdown
+R1(config-if)#exit
+R1(config)#interface GigabitEthernet0/2
+R1(config-if)#ip address 192.168.10.129 255.255.255.192
+R1(config-if)#no shutdown
+R1(config-if)#exit
+R1(config)#end
+R1#copy running-config startup-config
+R1#show ip interface brief</code></pre></div></div></section><section id="testing-and-expected-output"><h2>Testing and expected output</h2><div class="card"><div class="tw"><table><thead><tr><th>Test</th><th>From</th><th>Command</th><th>Expected result</th></tr></thead><tbody><tr><td>Same LAN</td><td>PC0 (192.168.10.2)</td><td><code>ping 192.168.10.3</code></td><td>4 replies, TTL=128 (no router crossed)</td></tr><tr><td>Gateway</td><td>PC0</td><td><code>ping 192.168.10.1</code></td><td>4 replies from R1, TTL=255</td></tr><tr><td>Different LAN</td><td>PC0 (192.168.10.2)</td><td><code>ping 192.168.10.130</code></td><td>4 replies, TTL=127 (one router crossed)</td></tr><tr><td>Different LAN</td><td>PC1 (192.168.10.3)</td><td><code>ping 192.168.10.66</code></td><td>4 replies, TTL=127</td></tr></tbody></table></div><div class="tip">The first <code>ping</code> in Packet Tracer often shows <b>Request timed out</b> once, because the PC first has to learn the destination MAC address with ARP. Run the command again and all four replies succeed.</div><div class="term" data-lang="cli"><div class="term-h"><span>R1 CLI</span><button type="button" class="cp">Copy</button></div><pre><code>R1#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     192.168.10.1    YES manual up                    up
+GigabitEthernet0/1     192.168.10.65   YES manual up                    up
+GigabitEthernet0/2     192.168.10.129  YES manual up                    up
+Vlan1                  unassigned      YES unset  administratively down down</code></pre></div></div></section><section id="viva-questions"><h2>Viva questions</h2><div class="card"><div class="viva-bar"><span class="note">Click a question to see the answer.</span><button type="button" class="ghost" id="reveal">Show all answers</button></div><div class="viva"><details class="qa"><summary><span class="qn">Q1</span><span>What is subnetting?</span></summary><div>Dividing a network into smaller subnetworks by borrowing host bits.</div></details><details class="qa"><summary><span class="qn">Q2</span><span>How many subnets do 2 borrowed bits give?</span></summary><div>2<sup>2</sup> = 4 subnets.</div></details><details class="qa"><summary><span class="qn">Q3</span><span>Why do we subtract 2 from the number of hosts?</span></summary><div>The first address is the network address and the last is the broadcast address.</div></details><details class="qa"><summary><span class="qn">Q4</span><span>What is the mask for /26?</span></summary><div>255.255.255.192.</div></details><details class="qa"><summary><span class="qn">Q5</span><span>What is a default gateway?</span></summary><div>The router interface hosts send packets to when the destination is outside their subnet.</div></details><details class="qa"><summary><span class="qn">Q6</span><span>Which command shows the interface addresses and status?</span></summary><div><code>show ip interface brief</code>.</div></details><details class="qa"><summary><span class="qn">Q7</span><span>Can PCs of two subnets talk without a router?</span></summary><div>No. A router (or Layer 3 switch) is needed to move packets between subnets.</div></details></div></div></section><section id="conclusion"><h2>Conclusion</h2><div class="card"><p class="concl">Thus, the network 192.168.10.0/24 was divided into four /26 subnets, three of them were configured on a router and hosts in different subnets communicated successfully.</p></div></section><nav class="pn" aria-label="Other practicals"><a href="practical-03-ring-star-topology.html"><small>&larr; Previous</small><b>3. Ring and Star Topologies</b></a><a class="next" href="practical-05-static-routing.html"><small>Next &rarr;</small><b>5. Static Routing</b></a></nav></div><script type="application/json" id="net-data">{"devices":{"R1":{"name":"R1","type":"router","x":500,"y":85,"ip":null,"mask":"255.255.255.0","gw":null,"ifaces":[["GigabitEthernet0/0","192.168.10.1","255.255.255.192"],["GigabitEthernet0/1","192.168.10.65","255.255.255.192"],["GigabitEthernet0/2","192.168.10.129","255.255.255.192"]],"cli":"Router>enable\nRouter#configure terminal\nRouter(config)#hostname R1\nR1(config)#interface GigabitEthernet0/0\nR1(config-if)#ip address 192.168.10.1 255.255.255.192\nR1(config-if)#no shutdown\nR1(config-if)#exit\nR1(config)#interface GigabitEthernet0/1\nR1(config-if)#ip address 192.168.10.65 255.255.255.192\nR1(config-if)#no shutdown\nR1(config-if)#exit\nR1(config)#interface GigabitEthernet0/2\nR1(config-if)#ip address 192.168.10.129 255.255.255.192\nR1(config-if)#no shutdown\nR1(config-if)#exit\nR1(config)#end\nR1#copy running-config startup-config\nR1#show ip interface brief","services":null,"label_ip":true},"Switch0":{"name":"Switch0","type":"switch","x":200,"y":310,"ip":null,"mask":"255.255.255.0","gw":null,"ifaces":[],"cli":null,"services":null,"label_ip":true},"PC0":{"name":"PC0","type":"pc","x":130,"y":420,"ip":"192.168.10.2","mask":"255.255.255.192","gw":"192.168.10.1","ifaces":[],"cli":null,"services":null,"label_ip":true},"PC1":{"name":"PC1","type":"pc","x":270,"y":420,"ip":"192.168.10.3","mask":"255.255.255.192","gw":"192.168.10.1","ifaces":[],"cli":null,"services":null,"label_ip":true},"Switch1":{"name":"Switch1","type":"switch","x":500,"y":310,"ip":null,"mask":"255.255.255.0","gw":null,"ifaces":[],"cli":null,"services":null,"label_ip":true},"PC2":{"name":"PC2","type":"pc","x":430,"y":420,"ip":"192.168.10.66","mask":"255.255.255.192","gw":"192.168.10.65","ifaces":[],"cli":null,"services":null,"label_ip":true},"PC3":{"name":"PC3","type":"pc","x":570,"y":420,"ip":"192.168.10.67","mask":"255.255.255.192","gw":"192.168.10.65","ifaces":[],"cli":null,"services":null,"label_ip":true},"Switch2":{"name":"Switch2","type":"switch","x":800,"y":310,"ip":null,"mask":"255.255.255.0","gw":null,"ifaces":[],"cli":null,"services":null,"label_ip":true},"PC4":{"name":"PC4","type":"pc","x":730,"y":420,"ip":"192.168.10.130","mask":"255.255.255.192","gw":"192.168.10.129","ifaces":[],"cli":null,"services":null,"label_ip":true},"PC5":{"name":"PC5","type":"pc","x":870,"y":420,"ip":"192.168.10.131","mask":"255.255.255.192","gw":"192.168.10.129","ifaces":[],"cli":null,"services":null,"label_ip":true}},"links":[{"a":"R1","b":"Switch0","kind":"straight","pa":"Gig0/0","pb":"Fa0/1","sa":"g","sb":"g","blocked":false},{"a":"PC0","b":"Switch0","kind":"straight","pa":"Fa0","pb":"Fa0/2","sa":"g","sb":"g","blocked":false},{"a":"PC1","b":"Switch0","kind":"straight","pa":"Fa0","pb":"Fa0/3","sa":"g","sb":"g","blocked":false},{"a":"R1","b":"Switch1","kind":"straight","pa":"Gig0/1","pb":"Fa0/1","sa":"g","sb":"g","blocked":false},{"a":"PC2","b":"Switch1","kind":"straight","pa":"Fa0","pb":"Fa0/2","sa":"g","sb":"g","blocked":false},{"a":"PC3","b":"Switch1","kind":"straight","pa":"Fa0","pb":"Fa0/3","sa":"g","sb":"g","blocked":false},{"a":"R1","b":"Switch2","kind":"straight","pa":"Gig0/2","pb":"Fa0/1","sa":"g","sb":"g","blocked":false},{"a":"PC4","b":"Switch2","kind":"straight","pa":"Fa0","pb":"Fa0/2","sa":"g","sb":"g","blocked":false},{"a":"PC5","b":"Switch2","kind":"straight","pa":"Fa0","pb":"Fa0/3","sa":"g","sb":"g","blocked":false}],"pdus":[{"src":"PC0","dst":"PC5","type":"ICMP"},{"src":"PC1","dst":"PC2","type":"ICMP"}]}</script><script>
+(function(){
+var data=JSON.parse(document.getElementById('net-data').textContent);
+var svg=document.getElementById('ws-svg'),NS='http://www.w3.org/2000/svg',ov=document.getElementById('overlay');
+var adj={};data.links.forEach(function(l){if(l.blocked)return;(adj[l.a]=adj[l.a]||[]).push(l.b);(adj[l.b]=adj[l.b]||[]).push(l.a);});
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function bfs(a,b){var q=[[a]],seen={};seen[a]=1;while(q.length){var p=q.shift(),l=p[p.length-1];if(l===b)return p;(adj[l]||[]).forEach(function(n){if(!seen[n]){seen[n]=1;q.push(p.concat(n));}});}return null;}
+var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var env=document.createElementNS(NS,'g');env.setAttribute('visibility','hidden');
+env.innerHTML='<rect x="-11" y="-8" width="22" height="16" rx="2" fill="#f7e27a" stroke="#222" stroke-width="1.5"/><path d="M-11 -8L0 2L11 -8" fill="none" stroke="#222" stroke-width="1.5"/>';
+ov.appendChild(env);
+var mode='rt',token=0,secs=0,evb=document.getElementById('evb'),clk=document.getElementById('clk');
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function hop(a,b,ms,tk){return new Promise(function(res){var A=data.devices[a],B=data.devices[b],t0=null;
+function f(t){if(tk!==token){res();return;}if(t0===null)t0=t;var k=Math.min(1,(t-t0)/ms);env.setAttribute('transform','translate('+(A.x+(B.x-A.x)*k)+','+(A.y+(B.y-A.y)*k)+')');if(k<1)requestAnimationFrame(f);else res();}
+requestAnimationFrame(f);});}
+function tick(){secs++;var m=Math.floor(secs/60),s=secs%60;clk.textContent='Time: 00:'+(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function addEv(last,at,type){var tr=document.createElement('tr');tr.innerHTML='<td>'+(secs/1000).toFixed(3)+'</td><td>'+esc(last)+'</td><td>'+esc(at)+'</td><td>'+type+'</td>';evb.appendChild(tr);tr.scrollIntoView({block:'nearest'});}
+function hot(a,b,on){document.querySelectorAll('.lk').forEach(function(g){var x=g.dataset.a,y=g.dataset.b;if((x===a&&y===b)||(x===b&&y===a))g.classList.toggle('hot',on);});}
+function setSt(i,ok){var c=document.querySelector('#pdub tr[data-i="'+i+'"] .st');c.textContent=ok?'Successful':'Failed';c.className='st '+(ok?'st-ok':'st-bad');}
+async function fire(i,tk){var p=data.pdus[i],path=bfs(p.src,p.dst);
+if(!path){setSt(i,false);return;}
+if(mode==='rt'){path.forEach(function(n,k){if(k)hot(path[k-1],n,true);});setTimeout(function(){document.querySelectorAll('.lk.hot').forEach(function(g){g.classList.remove('hot');});},900);setSt(i,true);return;}
+var seq=path.concat(path.slice(0,-1).reverse());env.setAttribute('visibility','visible');
+for(var k=1;k<seq.length;k++){if(tk!==token)return;hot(seq[k-1],seq[k],true);await hop(seq[k-1],seq[k],calm?40:650,tk);if(tk!==token)return;hot(seq[k-1],seq[k],false);addEv(seq[k-1],seq[k],p.type);tick();}
+env.setAttribute('visibility','hidden');setSt(i,true);}
+async function all(){var tk=++token;if(mode==='sim'){evb.innerHTML='';}for(var i=0;i<data.pdus.length;i++){if(tk!==token)return;await fire(i,tk);}}
+function reset(){token++;evb.innerHTML='';secs=0;clk.textContent='Time: 00:00:00';env.setAttribute('visibility','hidden');document.querySelectorAll('.lk.hot').forEach(function(g){g.classList.remove('hot');});document.querySelectorAll('#pdub .st').forEach(function(c){c.textContent='-';c.className='st';});}
+document.getElementById('send').addEventListener('click',all);
+document.getElementById('play').addEventListener('click',all);
+document.getElementById('reset').addEventListener('click',reset);
+document.querySelectorAll('[data-fire]').forEach(function(b){b.addEventListener('click',function(){var tk=++token;if(mode==='sim')evb.innerHTML='';fire(+b.dataset.fire,tk);});});
+function setMode(m){mode=m;reset();document.getElementById('sim').hidden=m!=='sim';document.getElementById('m-rt').setAttribute('aria-selected',m==='rt');document.getElementById('m-sim').setAttribute('aria-selected',m==='sim');}
+document.getElementById('m-rt').addEventListener('click',function(){setMode('rt');});
+document.getElementById('m-sim').addEventListener('click',function(){setMode('sim');});
+var z=1;function zoom(v){z=Math.max(.8,Math.min(1.8,v));svg.style.width=(z*100)+'%';svg.style.minWidth=(780*z)+'px';}
+document.getElementById('zin').addEventListener('click',function(){zoom(z+.2);});
+document.getElementById('zout').addEventListener('click',function(){zoom(z-.2);});
+document.getElementById('zfit').addEventListener('click',function(){zoom(1);});
+var pl=document.getElementById('plbl');pl.addEventListener('click',function(){var on=pl.getAttribute('aria-pressed')!=='true';pl.setAttribute('aria-pressed',on);svg.classList.toggle('hide-pl',!on);});
+// device dialog
+var dlg=document.getElementById('dlg'),tabsEl=document.getElementById('dlg-tabs'),body=document.getElementById('dlg-b'),last=null;
+var MODEL={pc:'PC-PT',laptop:'Laptop-PT',server:'Server-PT',switch:'2960-24TT',router:'2911',hub:'Hub-PT',ap:'AccessPoint-PT',phone:'Smartphone-PT'};
+var KN={straight:'Copper Straight-Through',cross:'Copper Cross-Over',serial:'Serial DCE',wireless:'Wireless'};
+function tabsFor(d){var t=[];
+if(d.ip&&d.type!=='router'){t.push(['IP Configuration',function(){var r=function(l,v){return '<div class="fld"><label>'+l+'</label><input readonly value="'+esc(v||'')+'"></div>';};return '<div class="fld"><label>IP Configuration</label><span><b>Static</b></span></div>'+r('IPv4 Address',d.ip)+r('Subnet Mask',d.mask)+r('Default Gateway',d.gw||'');}]);}
+if(d.ifaces&&d.ifaces.length){t.push(['Interfaces',function(){return '<table><thead><tr><th>Interface</th><th>IP address</th><th>Subnet mask</th><th>Status</th></tr></thead><tbody>'+d.ifaces.map(function(i){return '<tr><td>'+esc(i[0])+'</td><td>'+esc(i[1])+'</td><td>'+esc(i[2])+'</td><td>Up</td></tr>';}).join('')+'</tbody></table>';}]);}
+if(d.cli){t.push(['CLI',function(){return '<div class="note">IOS Command Line Interface</div><pre>'+esc(d.cli)+'</pre>';}]);}
+if(d.services){t.push(['Services',function(){return '<ul>'+d.services.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ul>';}]);}
+t.push(['Connections',function(){var rows=data.links.filter(function(l){return l.a===d.name||l.b===d.name;}).map(function(l){var me=l.a===d.name,o=me?l.b:l.a,mp=me?l.pa:l.pb,op=me?l.pb:l.pa,st=me?l.sa:l.sb;return '<tr><td>'+esc(mp||'Wireless')+'</td><td>'+esc(o)+(op?' ('+esc(op)+')':'')+'</td><td>'+KN[l.kind]+'</td><td>'+(st==='a'?'Blocking (STP)':'Forwarding')+'</td></tr>';}).join('');
+return '<div class="note">Model: '+MODEL[d.type]+'</div><table><thead><tr><th>Port</th><th>Connected to</th><th>Cable</th><th>State</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">No cables</td></tr>')+'</tbody></table>';}]);
+return t;}
+function show(d,k,ts){Array.prototype.forEach.call(tabsEl.children,function(b,i){b.setAttribute('aria-selected',i===k);});body.innerHTML=ts[k][1]();}
+function open(n){var d=data.devices[n],ts=tabsFor(d);last=document.activeElement;document.getElementById('dlg-t').textContent=d.name;tabsEl.innerHTML='';
+ts.forEach(function(t,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.textContent=t[0];b.addEventListener('click',function(){show(d,i,ts);});tabsEl.appendChild(b);});
+var k0=0;ts.forEach(function(t,i){if(t[0]==='CLI')k0=i;});show(d,k0,ts);dlg.hidden=false;document.getElementById('dlg-x').focus();}
+function close(){dlg.hidden=true;if(last)last.focus();}
+document.getElementById('dlg-x').addEventListener('click',close);
+dlg.addEventListener('click',function(e){if(e.target===dlg)close();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!dlg.hidden)close();});
+document.querySelectorAll('.dev').forEach(function(g){g.addEventListener('click',function(){open(g.dataset.n);});g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(g.dataset.n);}});});
+})();
+// shared page helpers: copy buttons, viva toggle, python highlight, subnet calculator
+(function(){
+var RE=/(#.*$)|("[^"\n]*"|'[^'\n]*')|\b(import|from|as|def|return|with|while|if|not|in|for|break|True|False|None|print)\b|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_]\w*)(?=\()/gm;
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+document.querySelectorAll('.term').forEach(function(box){var code=box.querySelector('code'),btn=box.querySelector('.cp'),text=code.textContent;
+if(box.dataset.lang==='py'){code.innerHTML=esc(text).replace(RE,function(m,c,s,k,n){return '<span class="'+(c?'c':s?'s':k?'k':n?'n':'f')+'">'+m+'</span>';});}
+function done(l){btn.textContent=l;setTimeout(function(){btn.textContent='Copy';},1800);}
+function fb(){var r=document.createRange();r.selectNodeContents(code);var s=getSelection();s.removeAllRanges();s.addRange(r);done('Press Ctrl+C');}
+btn.addEventListener('click',function(){if(!navigator.clipboard)return fb();navigator.clipboard.writeText(text).then(function(){done('Copied');},fb);});});
+var rv=document.getElementById('reveal');if(rv)rv.addEventListener('click',function(){var o=rv.dataset.open!=='1';document.querySelectorAll('details.qa').forEach(function(d){d.open=o;});rv.dataset.open=o?'1':'0';rv.textContent=o?'Hide answers':'Show all answers';});
+var ci=document.getElementById('c-ip');if(ci){var cp=document.getElementById('c-p'),out=document.getElementById('c-out');
+function dq(n){return [n>>>24&255,n>>>16&255,n>>>8&255,n&255].join('.');}
+function run(){var o=ci.value.trim().split('.').map(Number),p=parseInt(cp.value,10);
+if(o.length!==4||o.some(function(x){return !(x>=0&&x<=255);})||!(p>=0&&p<=32)){out.innerHTML='<div>Enter a valid IPv4 address and a prefix from 0 to 32.</div>';return;}
+var a=((o[0]<<24)|(o[1]<<16)|(o[2]<<8)|o[3])>>>0,m=p===0?0:(0xFFFFFFFF<<(32-p))>>>0,n=(a&m)>>>0,b=(n|(~m>>>0))>>>0;
+var hosts=p>=31?(p===32?1:2):Math.pow(2,32-p)-2,f=p>=31?n:n+1,l=p>=31?b:b-1;
+var cls=o[0]<128?'A':o[0]<192?'B':o[0]<224?'C':o[0]<240?'D (multicast)':'E (reserved)';
+var items=[['Network address',dq(n)+'/'+p],['Subnet mask',dq(m)],['Broadcast address',dq(b)],['First usable host',dq(f)],['Last usable host',dq(l)],['Usable hosts',String(hosts)],['Address class',cls]];
+out.innerHTML=items.map(function(i){return '<div>'+i[0]+'<b>'+i[1]+'</b></div>';}).join('');}
+ci.addEventListener('input',run);cp.addEventListener('input',run);run();}
+})();
+</script></body></html>
